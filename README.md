@@ -23,6 +23,9 @@ Features:
 
 - **Resume match.** Upload a PDF, paste a job description, get a match score, matched and missing skills, section notes
   and bullet rewrites with `[placeholder]` metrics instead of invented numbers.
+- **LinkedIn profile (optional).** Add the PDF LinkedIn makes with Save to PDF, or paste the text. It is read into the same
+  shape as a resume and merged in: only things the resume lacks are added, and the resume's own wording is never replaced.
+  The interviewer and the match then see both.
 - **Live mock interview.** Gemini Live voice interviewer, picks questions from your resume, adapts to your answers.
   Falls back to a quiet question-by-question mode if Live cannot connect. Report, then **Coach Replay**: a scrubbable
   recording with filler and pause markers and a synced transcript.

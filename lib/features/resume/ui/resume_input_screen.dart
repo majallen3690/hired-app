@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/glass.dart';
 import '../resume_flow.dart';
+import 'linkedin_sheet.dart';
 import '../../../core/motion/motion.dart';
 
 class ResumeInputScreen extends ConsumerStatefulWidget {
@@ -74,6 +75,27 @@ class _State extends ConsumerState<ResumeInputScreen> {
                       style: HiredText.body.copyWith(color: c.text, fontWeight: FontWeight.w500)),
                 ),
                 if (flow.pdf != null) Tag('${(flow.pdf!.length / 1024).round()} KB', tone: TagTone.signal),
+              ],
+            ),
+          ),
+          const SizedBox(height: HiredSpace.sm),
+          Glass(
+            onTap: () => showLinkedInSheet(context),
+            padding: const EdgeInsets.symmetric(horizontal: HiredSpace.lg, vertical: 14),
+            child: Row(
+              children: [
+                Icon(flow.linkedinNote == null ? Icons.link_rounded : Icons.check_circle_rounded,
+                    color: flow.linkedinNote == null ? c.text2 : c.ok),
+                const SizedBox(width: HiredSpace.md),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(flow.linkedinNote == null ? 'Add LinkedIn profile' : 'LinkedIn profile added',
+                        style: HiredText.body.copyWith(color: c.text, fontWeight: FontWeight.w500)),
+                    Text(flow.linkedinNote ?? 'Optional. Gives the interviewer more to ask about.',
+                        style: HiredText.tiny.copyWith(color: c.text3)),
+                  ]),
+                ),
+                if (flow.linkedinNote != null) Text('Change', style: HiredText.small.copyWith(color: c.ember)),
               ],
             ),
           ),

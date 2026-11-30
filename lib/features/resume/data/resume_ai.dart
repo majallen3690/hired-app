@@ -15,11 +15,42 @@ class ResumeAi {
   /// Reads the PDF directly (no Storage bucket needed) and returns the structured resume as JSON.
   Future<Map<String, dynamic>> parse(Uint8List pdf) {
     if (pdf.length > AiConfig.maxResumeBytes) throw AiException('That PDF is larger than 8 MB.');
-    return generateStructured<Map<String, dynamic>>(
-      model: AiConfig.textModel,
+    return _extract(
       system: 'Extract the resume into the schema exactly as written. Copy bullets verbatim. '
           'Use null for anything absent. Never infer or invent.',
       parts: [InlineDataPart('application/pdf', pdf), TextPart('Parse this resume.')],
+      requireName: true,
+    );
+  }
+
+  /// A LinkedIn profile, from its "Save to PDF" export or from pasted text, in the same shape as a resume.
+  /// Nothing here is scored; it only adds facts the interviewer and the match can use.
+  Future<Map<String, dynamic>> parseLinkedIn({Uint8List? pdf, String? text}) {
+    if (pdf == null && (text == null || text.trim().length < 80)) {
+      throw AiException('Paste a bit more of your profile, or choose the PDF from LinkedIn.');
+    }
+    if (pdf != null && pdf.length > AiConfig.maxResumeBytes) throw AiException('That PDF is larger than 8 MB.');
+    return _extract(
+      system: 'Extract this LinkedIn profile into the schema exactly as written. Map positions to experience, '
+          'the Skills list to skills, and Licenses and certifications to certifications. Copy bullets verbatim. '
+          'Use null or an empty list for anything absent. Never infer or invent.',
+      parts: [
+        if (pdf != null) InlineDataPart('application/pdf', pdf) else TextPart('PROFILE TEXT:\n${text!.trim()}'),
+        TextPart('Parse this LinkedIn profile.'),
+      ],
+      requireName: false,
+    );
+  }
+
+  Future<Map<String, dynamic>> _extract({
+    required String system,
+    required List<Part> parts,
+    required bool requireName,
+  }) {
+    return generateStructured<Map<String, dynamic>>(
+      model: AiConfig.textModel,
+      system: system,
+      parts: parts,
       schema: Schema.object(
         properties: {
           'name': _str(),
@@ -43,7 +74,7 @@ class ResumeAi {
         },
       ),
       parse: (j) {
-        if ((j['name'] as String).isEmpty) throw const FormatException('no name');
+        if (requireName && ((j['name'] as String?) ?? '').isEmpty) throw const FormatException('no name');
         return j;
       },
       temperature: 0,

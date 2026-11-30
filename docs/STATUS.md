@@ -181,6 +181,7 @@ Second polish round (verified on the emulator unless noted):
   sample resume or a tailored JD; do not hard-code scores.
 
 ## Not yet done
+- LinkedIn import (PDF or pasted text, merged into the resume) is built and tested (merge rules in `test/profile_merge_test.dart`; live parse of pasted text checked on the emulator). Not yet tried with a real LinkedIn PDF.
 - Rewrite prompt was tightened (no technologies or domains the bullet does not state) but not re-run on the emulator
 - Sign-in and Firestore persistence (needs Authentication: Google + Anonymous, and a Firestore database, in the console)
 - M7 live interview with Coach Replay, M1/M10 dashboards fed by real data, M6, M5, M8, M9, paywall concept, demo mode, landing page

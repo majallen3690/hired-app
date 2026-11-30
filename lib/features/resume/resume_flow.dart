@@ -9,6 +9,7 @@ import '../../core/storage/app_dir.dart';
 import '../home/scores_provider.dart';
 import 'data/resume_ai.dart';
 import 'domain/match_models.dart';
+import 'domain/profile_merge.dart';
 
 enum FlowStage { idle, reading, comparing, writing, done, failed }
 
@@ -22,6 +23,10 @@ class ResumeFlow {
     this.match,
     this.error,
     this.targetRole,
+    this.linkedin,
+    this.linkedinNote,
+    this.linkedinBusy = false,
+    this.linkedinError,
   });
 
   final FlowStage stage;
@@ -35,6 +40,14 @@ class ResumeFlow {
   /// The role from the last match, kept so a mock interview can start from it.
   final String? targetRole;
 
+  /// A parsed LinkedIn profile, waiting to be folded into the resume at the next match when no resume is parsed yet.
+  final Map<String, dynamic>? linkedin;
+
+  /// What the LinkedIn profile added, in words, once it has been merged.
+  final String? linkedinNote;
+  final bool linkedinBusy;
+  final String? linkedinError;
+
   /// The parsed resume is saved on the device, so a new match can run without choosing the PDF again.
   bool get canRun => (pdf != null || resume != null) && jd.trim().length >= 40;
 
@@ -47,7 +60,12 @@ class ResumeFlow {
     MatchResult? match,
     String? error,
     String? targetRole,
+    Map<String, dynamic>? linkedin,
+    String? linkedinNote,
+    bool? linkedinBusy,
+    String? linkedinError,
     bool clearError = false,
+    bool clearLinkedinError = false,
   }) =>
       ResumeFlow(
         stage: stage ?? this.stage,
@@ -58,6 +76,10 @@ class ResumeFlow {
         match: match ?? this.match,
         error: clearError ? null : (error ?? this.error),
         targetRole: targetRole ?? this.targetRole,
+        linkedin: linkedin ?? this.linkedin,
+        linkedinNote: linkedinNote ?? this.linkedinNote,
+        linkedinBusy: linkedinBusy ?? this.linkedinBusy,
+        linkedinError: clearLinkedinError ? null : (linkedinError ?? this.linkedinError),
       );
 
   /// Every bullet in the parsed resume, for the tap-to-rewrite list.
@@ -112,7 +134,13 @@ class ResumeFlowNotifier extends Notifier<ResumeFlow> {
     final f = res?.files.single;
     if (f?.bytes == null) return;
     // A different file invalidates the previous parse.
-    state = ResumeFlow(pdfName: f!.name, pdf: f.bytes, jd: state.jd);
+    state = ResumeFlow(
+      pdfName: f!.name,
+      pdf: f.bytes,
+      jd: state.jd,
+      linkedin: state.linkedin,
+      linkedinNote: state.linkedinNote,
+    );
   }
 
   void setJd(String v) => state = state.copyWith(jd: v);
@@ -124,6 +152,8 @@ class ResumeFlowNotifier extends Notifier<ResumeFlow> {
       if (resume == null) {
         state = state.copyWith(stage: FlowStage.reading, clearError: true);
         resume = await _ai.parse(state.pdf!);
+        final extra = state.linkedin;
+        if (extra != null) resume = mergeProfiles(resume, extra).merged;
         state = state.copyWith(resume: resume);
       }
       state = state.copyWith(stage: FlowStage.comparing);
@@ -137,6 +167,41 @@ class ResumeFlowNotifier extends Notifier<ResumeFlow> {
       _saveParsed(resume, result.role);
     } on AiException catch (e) {
       state = state.copyWith(stage: FlowStage.failed, error: e.message);
+    }
+  }
+
+  /// Asks for the file LinkedIn's "Save to PDF" makes, then imports it. Returns null if nothing was chosen.
+  Future<bool?> pickLinkedInPdf() async {
+    final res = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf'], withData: true);
+    final bytes = res?.files.single.bytes;
+    if (bytes == null) return null;
+    return importLinkedIn(pdf: bytes);
+  }
+
+  /// Reads a LinkedIn profile (its "Save to PDF" file, or pasted text) and adds what the resume lacks.
+  /// Returns false when it could not be read; the reason is in [ResumeFlow.linkedinError].
+  Future<bool> importLinkedIn({Uint8List? pdf, String? text}) async {
+    state = state.copyWith(linkedinBusy: true, clearLinkedinError: true);
+    try {
+      final parsed = await _ai.parseLinkedIn(pdf: pdf, text: text);
+      final base = state.resume;
+      if (base == null) {
+        // No resume parsed yet: hold the profile and fold it in when the resume is read.
+        state = state.copyWith(linkedin: parsed, linkedinNote: 'Will be combined with your resume at the next match', linkedinBusy: false);
+      } else {
+        final m = mergeProfiles(base, parsed);
+        state = state.copyWith(
+          resume: m.merged,
+          linkedin: parsed,
+          linkedinNote: m.summary,
+          linkedinBusy: false,
+        );
+        _saveParsed(m.merged, state.targetRole ?? '');
+      }
+      return true;
+    } on AiException catch (e) {
+      state = state.copyWith(linkedinBusy: false, linkedinError: e.message);
+      return false;
     }
   }
 
