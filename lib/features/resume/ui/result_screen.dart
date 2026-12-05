@@ -119,6 +119,26 @@ class ResultScreen extends ConsumerWidget {
                 ),
               ),
           ],
+          if (flow.resume != null) ...[
+            const SizedBox(height: HiredSpace.xl),
+            const SectionLabel('Your resume'),
+            const SizedBox(height: HiredSpace.sm),
+            Builder(builder: (context) {
+              final blanks = ref.read(resumeFlowProvider.notifier).placeholders;
+              return Text(
+                blanks == 0
+                    ? 'Rewrites you choose with "Use in my resume" are included. Plain, one-column layout that applicant systems read well.'
+                    : '$blanks highlighted blank${blanks == 1 ? '' : 's'} like [X%] still need your real numbers before you send it.',
+                style: HiredText.small.copyWith(color: blanks == 0 ? c.text3 : c.warn),
+              );
+            }),
+            const SizedBox(height: HiredSpace.md),
+            OutlineAction(
+              label: 'Export resume as PDF',
+              icon: Icons.picture_as_pdf_rounded,
+              onPressed: () => ref.read(resumeFlowProvider.notifier).exportPdf(),
+            ),
+          ],
         ],
       ),
     );

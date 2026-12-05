@@ -182,7 +182,8 @@ Second polish round (verified on the emulator unless noted):
 
 ## Not yet done
 - Company Mode is built and tested (parser in `test/company_brief_test.dart`; live call checked on the emulator). On the free key the Google Search grounding call is refused for quota, so the brief shows "No sources found"; sources appear only if the project has grounding allowance.
-- Still not built from the plan: resume PDF export, multi-JD compare, editable parsed-resume view.
+- Resume PDF export is built and tested (`test/resume_export_test.dart`; export and share sheet checked on the emulator, not the printed layout on a real device).
+- Still not built from the plan: multi-JD compare, editable parsed-resume view.
 - LinkedIn import (PDF or pasted text, merged into the resume) is built and tested (merge rules in `test/profile_merge_test.dart`; live parse of pasted text checked on the emulator). Not yet tried with a real LinkedIn PDF.
 - Rewrite prompt was tightened (no technologies or domains the bullet does not state) but not re-run on the emulator
 - Sign-in and Firestore persistence (needs Authentication: Google + Anonymous, and a Firestore database, in the console)

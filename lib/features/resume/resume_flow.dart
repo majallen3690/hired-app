@@ -4,11 +4,15 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/ai/structured.dart';
 import '../../core/storage/app_dir.dart';
 import '../home/scores_provider.dart';
 import 'data/resume_ai.dart';
 import 'domain/match_models.dart';
+import 'domain/resume_export.dart';
+import 'data/resume_pdf.dart';
 import 'domain/profile_merge.dart';
 
 enum FlowStage { idle, reading, comparing, writing, done, failed }
@@ -203,6 +207,29 @@ class ResumeFlowNotifier extends Notifier<ResumeFlow> {
       state = state.copyWith(linkedinBusy: false, linkedinError: e.message);
       return false;
     }
+  }
+
+  /// Puts a chosen rewrite into the saved resume, so the exported PDF carries it.
+  void useRewrite(String original, String text) {
+    final r = state.resume;
+    if (r == null) return;
+    final updated = replaceBullet(r, original, text);
+    state = state.copyWith(resume: updated);
+    _saveParsed(updated, state.targetRole ?? '');
+  }
+
+  int get placeholders => state.resume == null ? 0 : placeholderCount(state.resume!);
+
+  /// Builds the resume as a PDF and opens the share sheet. Returns false if there is nothing to export.
+  Future<bool> exportPdf() async {
+    final r = state.resume;
+    if (r == null) return false;
+    final bytes = await buildResumePdf(r);
+    final name = '${r['name'] ?? 'Resume'}'.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+    final file = File('${(await getTemporaryDirectory()).path}/${name.isEmpty ? 'Resume' : name}-Resume.pdf');
+    await file.writeAsBytes(bytes, flush: true);
+    await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'application/pdf')]));
+    return true;
   }
 
   Future<List<Rewrite>> rewrite(String bullet) => _ai.rewrite(bullet, state.jd);

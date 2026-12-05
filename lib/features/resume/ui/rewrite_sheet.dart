@@ -113,6 +113,15 @@ class _RewriteSheetState extends ConsumerState<_RewriteSheet> {
           ],
           const SizedBox(height: HiredSpace.xl),
           PrimaryButton(
+            label: 'Use in my resume',
+            icon: Icons.check_rounded,
+            onPressed: () {
+              ref.read(resumeFlowProvider.notifier).useRewrite(widget.bullet, rewrites[_tab].text);
+              Navigator.of(context).pop();
+            },
+          ),
+          const SizedBox(height: HiredSpace.sm),
+          OutlineAction(
             label: 'Copy',
             icon: Icons.copy_rounded,
             onPressed: () {

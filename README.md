@@ -26,6 +26,8 @@ Features:
 - **LinkedIn profile (optional).** Add the PDF LinkedIn makes with Save to PDF, or paste the text. It is read into the same
   shape as a resume and merged in: only things the resume lacks are added, and the resume's own wording is never replaced.
   The interviewer and the match then see both.
+- **Resume PDF export.** Tap "Use in my resume" on a rewrite to put it into your saved resume, then export a plain one-column,
+  ATS-friendly PDF and share it. Any `[X%]` blanks still left are flagged so you fill in real numbers first.
 - **Company Mode.** Enter a company on the interview setup and get a short brief (what they do, how they interview, recent news).
   It tries Google Search grounding and shows the sources; if the free tier refuses search it falls back to the model's own
   knowledge, labelled "No sources found" with no news line. The interviewer then asks company-specific questions.
