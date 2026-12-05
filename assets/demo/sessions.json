@@ -83,7 +83,7 @@
    "language": "english",
    "questionCount": 4
   },
-  "durationMs": 159480,
+  "durationMs": 128980,
   "turns": [
    {
     "speaker": "interviewer",
@@ -93,51 +93,51 @@
    },
    {
     "speaker": "candidate",
-    "text": "Teachers needed to see the count of students who had scanned change instantly. At first the app polled Firestore every few seconds, which made the screen laggy and drained the battery. So I switched to a Firestore snapshot listener scoped to the active class session, and added a small local cache. After that the count updated in under a second, and battery drain in our tests dropped by about a third. Um, if I did it again I would add proper load testing.",
+    "text": "Teachers needed to see the count change as students scanned. At first the app polled Firestore every few seconds, so, um, the screen was laggy. So I switched to a Firestore snapshot listener and added a small local cache, and after that it felt much faster. Uh, if I did it again I would add load testing.",
     "startMs": 11430,
-    "endMs": 40710
+    "endMs": 33030
    },
    {
     "speaker": "interviewer",
     "text": "You built Library Seat Finder with Python and SQL. How did you design the tables, and what would break at scale?",
-    "startMs": 41410,
-    "endMs": 49600
+    "startMs": 33730,
+    "endMs": 41920
    },
    {
     "speaker": "candidate",
-    "text": "I kept one table for seat events with a seat id, a student id, a status and a timestamp, and indexed seat id plus timestamp, because the main screen asks for the latest status of every seat. At around 200,000 rows, loading the seat map took about 900 milliseconds, so I added a composite index and a small summary table, and it dropped to roughly 80. At real scale I would worry about the single database and about write bursts at exam time, so I would look at read replicas and caching the seat map.",
-    "startMs": 50700,
-    "endMs": 84290
+    "text": "I kept one table for seat events with a seat id, a status and a timestamp. The seat map was slow, so I added an index and it got faster. At scale, um, I think the single database would be a problem, uh, so maybe caching.",
+    "startMs": 43020,
+    "endMs": 59990
    },
    {
     "speaker": "interviewer",
     "text": "Explain the difference between a HashMap and a TreeMap, and when you would pick each.",
-    "startMs": 84990,
-    "endMs": 90330
+    "startMs": 60690,
+    "endMs": 66030
    },
    {
     "speaker": "candidate",
-    "text": "A HashMap gives average constant time lookups and inserts using hashing, but it has no ordering. A TreeMap keeps keys sorted using a red black tree, so operations are logarithmic, and you get range queries, like all keys between two values. I would use a HashMap by default, and a TreeMap when I need sorted iteration, like a leaderboard, sorry, or finding the nearest key to a value.",
-    "startMs": 91430,
-    "endMs": 121905
+    "text": "A HashMap gives average constant time lookups using hashing, but it has no ordering. A TreeMap keeps keys sorted using a red black tree, so operations are logarithmic, and you get range queries. I would use a HashMap by default, and a TreeMap when I need sorted iteration, like a leaderboard, sorry, or finding the nearest key.",
+    "startMs": 67130,
+    "endMs": 93890
    },
    {
     "speaker": "interviewer",
     "text": "What happens when you type a URL into a browser and press enter?",
-    "startMs": 122605,
-    "endMs": 127090
+    "startMs": 94590,
+    "endMs": 99075
    },
    {
     "speaker": "candidate",
-    "text": "First the browser checks its cache, then DNS resolves the domain to an IP address. Then it opens a TCP connection, and for https there is a TLS handshake. It sends an HTTP request, the server responds, and the browser renders the page. Um, I am less sure about what happens inside the load balancer, that part I have only read about.",
-    "startMs": 128190,
-    "endMs": 153520
+    "text": "First the browser checks its cache, then DNS gives the IP address. Then it connects, and for https there is, um, some handshake. It sends a request, the server responds, and the browser shows the page. I am not sure about what happens inside the load balancer, uh, I have only read about it.",
+    "startMs": 100175,
+    "endMs": 123020
    },
    {
     "speaker": "interviewer",
     "text": "Good, thank you Ishita. That is all from me.",
-    "startMs": 154220,
-    "endMs": 158680
+    "startMs": 123720,
+    "endMs": 128180
    }
   ]
  },
@@ -154,7 +154,7 @@
    "language": "english",
    "questionCount": 4
   },
-  "durationMs": 161015,
+  "durationMs": 145570,
   "turns": [
    {
     "speaker": "interviewer",
@@ -164,51 +164,51 @@
    },
    {
     "speaker": "candidate",
-    "text": "During a live class, our Campus Attendance App started marking some students present twice. About 400 students were using it across six classes. My task was to fix it before the next day's lectures. I found that two scans within a second created two writes, because I was not using transactions. I moved marking into a Firestore transaction with a duplicate check, and added an idempotency key per student and session. Duplicates dropped to zero over the next week, and I wrote a test that fires 20 parallel scans so it cannot come back unnoticed.",
+    "text": "During a live class, our Campus Attendance App started marking some students present twice. About 400 students were using it across six classes. My task was to fix it before the next day's lectures. So, I found that two scans within a second created two writes, because I was not using transactions. I moved marking into a Firestore transaction with a duplicate check, and added an idempotency key per student and session. Duplicates dropped to zero over the next week.",
     "startMs": 9905,
-    "endMs": 46905
+    "endMs": 42585
    },
    {
     "speaker": "interviewer",
     "text": "Since this is a payments company, how would you design an API so that a payment is never charged twice when the client retries?",
-    "startMs": 47605,
-    "endMs": 55705
+    "startMs": 43285,
+    "endMs": 51385
    },
    {
     "speaker": "candidate",
-    "text": "I would use an idempotency key. The client sends a unique key with every payment request. The server stores that key together with the result of the first attempt, in the same database transaction as the charge. If the same key arrives again, it returns the stored result instead of charging again. Keys expire after some time, say 24 hours, and the same key with a different payload is rejected as an error.",
-    "startMs": 56805,
-    "endMs": 83985
+    "text": "I would use an idempotency key. The client sends a unique key with every payment request, and the server stores that key with the result of the first attempt. If the same key arrives again, it returns the stored result instead of charging again. Sorry, and, um, keys should expire after some time, maybe 24 hours.",
+    "startMs": 52485,
+    "endMs": 79215
    },
    {
     "speaker": "interviewer",
     "text": "Your Library Seat Finder query got much faster. Walk me through how you found the bottleneck.",
-    "startMs": 84685,
-    "endMs": 91360
+    "startMs": 79915,
+    "endMs": 86590
    },
    {
     "speaker": "candidate",
-    "text": "I turned on slow query logging in Postgres and saw the seat map took about 900 milliseconds. Then I ran explain analyze. It was a sequential scan over roughly 200,000 rows, because the only index was on seat id. I added a composite index on seat id and timestamp, and a small table holding the latest status of each seat. The query dropped to around 80 milliseconds. I measured each change separately, so I knew which one actually helped.",
-    "startMs": 92460,
-    "endMs": 124225
+    "text": "I turned on slow query logging in Postgres and saw the seat map took about 900 milliseconds. Then I ran explain analyze, and it was a sequential scan over roughly 200,000 rows. So I added a composite index on seat id and timestamp, and a small table with the latest status of each seat. The query dropped to around 80 milliseconds.",
+    "startMs": 87690,
+    "endMs": 111375
    },
    {
     "speaker": "interviewer",
     "text": "Last one. Tell me about a time you had to learn something quickly.",
-    "startMs": 124925,
-    "endMs": 130130
+    "startMs": 112075,
+    "endMs": 117280
    },
    {
     "speaker": "candidate",
-    "text": "Before my internship at Brightlabs I had never used Kafka. My mentor gave me one week to build a consumer for order events. I read the documentation, built a small producer and consumer demo that same evening, and shipped the real consumer in six days. It processed about 5,000 events a day in staging, and I documented the retry logic for the next intern.",
-    "startMs": 131230,
-    "endMs": 155520
+    "text": "Before my internship at Brightlabs I had never used Kafka. My mentor gave me one week to build a consumer for order events. So I read the documentation, built a small demo, and, um, shipped the real consumer in six days. It worked in staging, and I wrote down the retry logic for the next intern.",
+    "startMs": 118380,
+    "endMs": 140075
    },
    {
     "speaker": "interviewer",
     "text": "Thank you Ishita. That is all from my side.",
-    "startMs": 156220,
-    "endMs": 160215
+    "startMs": 140775,
+    "endMs": 144770
    }
   ]
  }

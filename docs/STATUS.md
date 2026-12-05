@@ -171,7 +171,7 @@ Second polish round (verified on the emulator unless noted):
 - Fixtures come from running the real pipelines (`assets/demo/fixtures.json`): resume matches 49, 63, 79; sessions 47, 85, 96; two intros
 - Verified on the emulator: seven taps unlock, switch on gives Home 77 (3 of 4), Progress climb "62 in 3 weeks", Tracker with 8 applications and a Swiggy follow-up nudge
 - Resume v2 was reworded (Docker, Spring Boot, JUnit added) because its first scores (45, 43) fell below v1; scores themselves are never edited
-- Known rough edges: Speaking 98 and Interview 96 are high for a student (clean synthetic audio, strong scripted answers); streak shows "No streak yet" because the newest activity is 2 days old
+- Demo scores were made more realistic by changing only the authored inputs (`tool/demo/script.json`: answers with fillers, hesitations, a long pause and less detail) and re-running the real pipelines, never by editing a score. Interview now climbs 47, 74, 86; Speaking reads 90; readiness 72 ("3 of 4"). The streak still shows "No streak yet" because the newest activity is 2 days old and a streak is only counted from real consecutive days.
 - Not verified: Coach Replay on the synthetic audio, reminders for the two upcoming interviews
 
 ## Known behaviour

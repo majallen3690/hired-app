@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-05T03:49:10.371373Z",
+ "generatedAt": "2026-12-05T09:11:01.924745Z",
  "textModel": "gemini-3.5-flash",
  "fastModel": "gemini-3.5-flash-lite",
  "resumeMatches": {
@@ -128,131 +128,9 @@
     }
    ]
   },
-  "demo-s2": {
-   "evaluation": {
-    "headline": "Strong technical foundations with clear system design awareness",
-    "questions": [
-     {
-      "question": "How did the teacher's screen update live as students scanned?",
-      "structure": {
-       "score": 5,
-       "evidence": "Teachers needed to see the count of students who had scanned change instantly."
-      },
-      "relevance": {
-       "score": 5,
-       "evidence": "So I switched to a Firestore snapshot listener scoped to the active class session, and added a small local cache."
-      },
-      "depth": {
-       "score": 4,
-       "evidence": "After that the count updated in under a second, and battery drain in our tests dropped by about a third."
-      },
-      "clarity": {
-       "score": 4,
-       "evidence": "At first the app polled Firestore every few seconds, which made the screen laggy and drained the battery."
-      },
-      "situation": true,
-      "task": true,
-      "action": true,
-      "result": true,
-      "good": "Effectively structured the response using the STAR format, clearly stating the initial problem and quantitative metrics of improvement.",
-      "fix": "State the load testing considerations upfront as part of your technical evaluation rather than as an afterthought.",
-      "modelAnswer": "In the Campus Attendance App built with Flutter and Firebase, I replaced polling with Firestore snapshot listeners to deliver real-time updates. This reduced latency so that the live scan count updated in under a second for [400] students across [6] classes. I also implemented local caching to reduce redundant network calls and improve efficiency."
-     },
-     {
-      "question": "How did you design the tables, and what would break at scale?",
-      "structure": {
-       "score": 5,
-       "evidence": "I kept one table for seat events with a seat id, a student id, a status and a timestamp"
-      },
-      "relevance": {
-       "score": 5,
-       "evidence": "At around 200,000 rows, loading the seat map took about 900 milliseconds, so I added a composite index and a small summary table, and it dropped to roughly 80."
-      },
-      "depth": {
-       "score": 4,
-       "evidence": "At real scale I would worry about the single database and about write bursts at exam time, so I would look at read replicas and caching the seat map."
-      },
-      "clarity": {
-       "score": 5,
-       "evidence": "At around 200,000 rows, loading the seat map took about 900 milliseconds, so I added a composite index and a small summary table, and it dropped to roughly 80."
-      },
-      "situation": true,
-      "task": true,
-      "action": true,
-      "result": true,
-      "good": "Provided concrete database latency numbers before and after optimization to demonstrate technical depth.",
-      "fix": "Explain the specific composite index column order and schema structure in more detail before jumping to scaling solutions.",
-      "modelAnswer": "For the Library Seat Finder project, I designed a PostgreSQL schema to track real-time seat availability, reducing student seat search time by [30%]. To handle scaling bottlenecks, I optimized query performance using indexing and summary structures. At larger scale, I would implement read replicas and a caching layer to handle high write bursts during peak usage."
-     },
-     {
-      "question": "Explain the difference between a HashMap and a TreeMap, and when you would pick each.",
-      "structure": {
-       "score": 4,
-       "evidence": "A HashMap gives average constant time lookups and inserts using hashing, but it has no ordering."
-      },
-      "relevance": {
-       "score": 5,
-       "evidence": "I would use a HashMap by default, and a TreeMap when I need sorted iteration, like a leaderboard, sorry, or finding the nearest key to a value."
-      },
-      "depth": {
-       "score": 4,
-       "evidence": "A TreeMap keeps keys sorted using a red black tree, so operations are logarithmic, and you get range queries, like all keys between two values."
-      },
-      "clarity": {
-       "score": 4,
-       "evidence": "A HashMap gives average constant time lookups and inserts using hashing, but it has no ordering."
-      },
-      "situation": false,
-      "task": false,
-      "action": true,
-      "result": false,
-      "good": "Clearly contrasted time complexities and underlying data structures for both structures alongside real-world use cases.",
-      "fix": "Avoid mid-sentence self-corrections like 'sorry' to maintain a professional tone.",
-      "modelAnswer": "I leverage Java HashMap for O(1) average lookup performance when key order is not required. I choose TreeMap when sorted order or range queries are required, as it maintains keys in a red-black tree with O(log n) operations. During my internship at Brightlabs, I applied core Java fundamentals to debug dashboard functionality and handle SQL operations."
-     },
-     {
-      "question": "What happens when you type a URL into a browser and press enter?",
-      "structure": {
-       "score": 4,
-       "evidence": "First the browser checks its cache, then DNS resolves the domain to an IP address."
-      },
-      "relevance": {
-       "score": 4,
-       "evidence": "Then it opens a TCP connection, and for https there is a TLS handshake."
-      },
-      "depth": {
-       "score": 3,
-       "evidence": "Um, I am less sure about what happens inside the load balancer, that part I have only read about."
-      },
-      "clarity": {
-       "score": 3,
-       "evidence": "It sends an HTTP request, the server responds, and the browser renders the page."
-      },
-      "situation": false,
-      "task": false,
-      "action": true,
-      "result": false,
-      "good": "Correctly outlined the sequential flow from DNS lookup and TCP/TLS handshakes to HTTP rendering.",
-      "fix": "Frame gaps in knowledge positively rather than using hedge phrases like 'Um, I am less sure'.",
-      "modelAnswer": "Entering a URL triggers a browser cache check and DNS resolution to map the domain to an IP address. The client establishes a TCP connection with a TLS handshake for secure HTTPS communication before issuing HTTP requests. The backend server processes the REST API call and returns data that the browser parses to render the UI."
-     }
-    ],
-    "topFixes": [
-     "Eliminate verbal hesitations such as 'um' and apologetic phrasing like 'sorry' to present technical answers with consistent confidence.",
-     "Deepen knowledge of load balancers, web server gateways, and network infrastructure to answer full-stack system architecture questions completely.",
-     "Elaborate on database indexing choices and schema trade-offs prior to suggesting higher-level infrastructure changes like read replicas."
-    ]
-   },
-   "pauses": [
-    {
-     "startMs": 114150,
-     "endMs": 118450
-    }
-   ]
-  },
   "demo-s3": {
    "evaluation": {
-    "headline": "Strong technical candidate with precise data-driven answers",
+    "headline": "Strong technical foundation with clear structured communication",
     "questions": [
      {
       "question": "Tell me about a time something you built failed in front of real users, and what you did.",
@@ -262,23 +140,23 @@
       },
       "relevance": {
        "score": 5,
-       "evidence": "During a live class, our Campus Attendance App started marking some students present twice."
+       "evidence": "About 400 students were using it across six classes."
       },
       "depth": {
-       "score": 5,
+       "score": 4,
        "evidence": "I moved marking into a Firestore transaction with a duplicate check, and added an idempotency key per student and session."
       },
       "clarity": {
        "score": 5,
-       "evidence": "Duplicates dropped to zero over the next week, and I wrote a test that fires 20 parallel scans so it cannot come back unnoticed."
+       "evidence": "Duplicates dropped to zero over the next week."
       },
       "situation": true,
       "task": true,
       "action": true,
       "result": true,
-      "good": "Exemplary STAR response with clear technical diagnosis and quantitative proof of resolution.",
-      "fix": "Explain how you communicated with impacted users or professors while resolving the live incident.",
-      "modelAnswer": "While 400 students used the Campus Attendance App across six classes, duplicate records occurred when two scans happened within one second. I identified missing concurrency control, refactored backend writes to use Firestore transactions with idempotency keys per session, and added a automated test firing 20 parallel scans. This eliminated duplicate records completely while keeping live updates under 1 second."
+      "good": "Effectively used the STAR framework to explain a real production issue and its concrete resolution using Firestore transactions.",
+      "fix": "Mention adding automated tests, such as simulating parallel scans, to prevent duplicate write regressions in the future.",
+      "modelAnswer": "While building the Campus Attendance App used by [number] students, concurrent scans during live classes caused duplicate attendance records. I resolved this by wrapping attendance writes in Firestore transactions with idempotency keys and creating a unit test firing [number] parallel scans to verify fix stability."
      },
      {
       "question": "Since this is a payments company, how would you design an API so that a payment is never charged twice when the client retries?",
@@ -288,54 +166,54 @@
       },
       "relevance": {
        "score": 5,
-       "evidence": "The client sends a unique key with every payment request."
+       "evidence": "The client sends a unique key with every payment request, and the server stores that key with the result of the first attempt."
       },
       "depth": {
-       "score": 4,
-       "evidence": "The server stores that key together with the result of the first attempt, in the same database transaction as the charge."
+       "score": 3,
+       "evidence": "Sorry, and, um, keys should expire after some time, maybe 24 hours."
       },
       "clarity": {
-       "score": 5,
+       "score": 4,
        "evidence": "If the same key arrives again, it returns the stored result instead of charging again."
       },
       "situation": false,
       "task": false,
       "action": true,
-      "result": true,
-      "good": "Delivered a clear and correct system design approach to idempotency in payment processing APIs.",
-      "fix": "Mention specific HTTP status codes and state machine transitions used for handling concurrent duplicate retries.",
-      "modelAnswer": "To prevent double charging, the API requires clients to submit a unique idempotency key per payment attempt. The server saves this key along with the charge result inside PostgreSQL within the same database transaction. Subsequent requests with the identical key return the stored response without re-executing the transaction, while invalid payload reuses are rejected."
+      "result": false,
+      "good": "Correctly identified idempotency keys and key expiration as the core solution for preventing duplicate payment charges.",
+      "fix": "Explain how to handle race conditions when two concurrent retries arrive simultaneously before the first request finishes processing.",
+      "modelAnswer": "I would require clients to send a unique idempotency key with each payment request and check it atomically against a [database/cache] key-value store. If the key exists, the API returns the cached response; if not, it processes the payment, stores the result with a [number]-hour TTL, and uses distributed locking to handle concurrent retries."
      },
      {
       "question": "Your Library Seat Finder query got much faster. Walk me through how you found the bottleneck.",
       "structure": {
-       "score": 5,
+       "score": 4,
        "evidence": "I turned on slow query logging in Postgres and saw the seat map took about 900 milliseconds."
       },
       "relevance": {
        "score": 5,
-       "evidence": "Then I ran explain analyze."
+       "evidence": "Then I ran explain analyze, and it was a sequential scan over roughly 200,000 rows."
       },
       "depth": {
-       "score": 5,
-       "evidence": "It was a sequential scan over roughly 200,000 rows, because the only index was on seat id."
+       "score": 4,
+       "evidence": "So I added a composite index on seat id and timestamp, and a small table with the latest status of each seat."
       },
       "clarity": {
        "score": 5,
        "evidence": "The query dropped to around 80 milliseconds."
       },
       "situation": true,
-      "task": true,
+      "task": false,
       "action": true,
       "result": true,
-      "good": "Demonstrated systematic database profiling methodology using standard tools like EXPLAIN ANALYZE.",
-      "fix": "Isolate and state the latency reduction contributed by the composite index versus the summary table.",
-      "modelAnswer": "While developing the Library Seat Finder using Python and PostgreSQL, the seat map load time reached 900 ms on 200,000 rows. Using EXPLAIN ANALYZE, I identified a sequential scan caused by indexing only the seat ID, then created a composite index on seat ID and timestamp alongside a latest-status summary table. This lowered query execution time to 80 ms, helping reduce overall seat searching time for students by 30%."
+      "good": "Demonstrated systematic database performance tuning using slow query logs and EXPLAIN ANALYZE execution plans.",
+      "fix": "Briefly clarify how the latest-status summary table is kept up-to-date without introducing consistency lag.",
+      "modelAnswer": "In the Library Seat Finder project, slow query logging showed the seat map query taking [number] ms across [number] rows. Using EXPLAIN ANALYZE, I identified a sequential scan bottleneck, then created a composite index and a latest-status summary table, bringing load time down to [number] ms."
      },
      {
       "question": "Tell me about a time you had to learn something quickly.",
       "structure": {
-       "score": 5,
+       "score": 4,
        "evidence": "Before my internship at Brightlabs I had never used Kafka."
       },
       "relevance": {
@@ -343,29 +221,156 @@
        "evidence": "My mentor gave me one week to build a consumer for order events."
       },
       "depth": {
-       "score": 4,
-       "evidence": "I read the documentation, built a small producer and consumer demo that same evening, and shipped the real consumer in six days."
+       "score": 3,
+       "evidence": "So I read the documentation, built a small demo, and, um, shipped the real consumer in six days."
       },
       "clarity": {
-       "score": 5,
-       "evidence": "It processed about 5,000 events a day in staging, and I documented the retry logic for the next intern."
+       "score": 4,
+       "evidence": "It worked in staging, and I wrote down the retry logic for the next intern."
       },
       "situation": true,
       "task": true,
       "action": true,
       "result": true,
-      "good": "Shows self-driven learning agility backed by concrete project delivery and handover documentation.",
-      "fix": "Explain the specific implementation details of dead-letter handling and retry mechanisms built into the Kafka consumer.",
-      "modelAnswer": "During my internship at Brightlabs Pvt Ltd, I had one week to learn Kafka and build an event consumer. I created a working prototype on my first day and delivered the Java consumer with retry and dead-letter handling within six days. The consumer successfully processed 5,000 order events per day in staging, and I documented the architecture for future engineering interns."
+      "good": "Clearly outlined a tight timeline, self-learning approach, and successful delivery at work.",
+      "fix": "Add specific technical details regarding consumer implementation, such as retry queues and dead-letter handling.",
+      "modelAnswer": "Before starting my Brightlabs internship, I had no experience with Kafka but was tasked with building an order event consumer within one week. I learned Kafka fundamentals, created a prototype, and built a staging consumer handling [number] events daily with retry logic and dead-letter queues in [number] days."
      }
     ],
     "topFixes": [
-     "Detail the specific technical mechanics of dead-letter queues and retries when discussing event processing.",
-     "Isolate and quantify the performance gains contributed by individual database optimization techniques.",
-     "Include user communication and incident mitigation steps when explaining production bug resolutions."
+     "Address edge cases in system design questions, such as handling simultaneous concurrent API requests using the same idempotency key.",
+     "Provide deeper technical implementation details when discussing backend tasks, such as dead-letter topic routing in Kafka.",
+     "Eliminate hesitations like 'um' and 'sorry' to deliver technical solutions with greater poise."
     ]
    },
-   "pauses": []
+   "pauses": [
+    {
+     "startMs": 67350,
+     "endMs": 72250
+    }
+   ]
+  },
+  "demo-s2": {
+   "evaluation": {
+    "headline": "Concise answers with good fundamentals needing deeper metrics.",
+    "questions": [
+     {
+      "question": "How did the teacher's screen update live as students scanned?",
+      "structure": {
+       "score": 4,
+       "evidence": "At first the app polled Firestore every few seconds, so, um, the screen was laggy. So I switched to a Firestore snapshot listener"
+      },
+      "relevance": {
+       "score": 5,
+       "evidence": "So I switched to a Firestore snapshot listener and added a small local cache"
+      },
+      "depth": {
+       "score": 3,
+       "evidence": "after that it felt much faster."
+      },
+      "clarity": {
+       "score": 4,
+       "evidence": "At first the app polled Firestore every few seconds, so, um, the screen was laggy."
+      },
+      "situation": true,
+      "task": true,
+      "action": true,
+      "result": true,
+      "good": "Clearly articulated the technical problem with polling and how switching to Firestore snapshot listeners resolved real-time UI updates.",
+      "fix": "State concrete metrics directly from your resume, such as reducing update times to under a second for 400 students, instead of using subjective phrases like 'felt much faster'.",
+      "modelAnswer": "While building the Campus Attendance App using Flutter and Firebase, polling Firestore caused lag on the teacher dashboard. I replaced polling with Firestore snapshot listeners and added a local cache, ensuring live scan count updates updated in under a second for [number] students across [number] classes."
+     },
+     {
+      "question": "How did you design the tables, and what would break at scale?",
+      "structure": {
+       "score": 3,
+       "evidence": "I kept one table for seat events with a seat id, a status and a timestamp."
+      },
+      "relevance": {
+       "score": 4,
+       "evidence": "At scale, um, I think the single database would be a problem, uh, so maybe caching."
+      },
+      "depth": {
+       "score": 2,
+       "evidence": "so maybe caching."
+      },
+      "clarity": {
+       "score": 3,
+       "evidence": "At scale, um, I think the single database would be a problem, uh, so maybe caching."
+      },
+      "situation": true,
+      "task": true,
+      "action": true,
+      "result": true,
+      "good": "Correctly identified the key schema attributes and recognized that a single PostgreSQL database instance would become a bottleneck at scale.",
+      "fix": "Provide specific, concrete architectural solutions for scaling (e.g., Redis caching layer, database read replicas) and mention project outcomes such as reducing search time by 30%.",
+      "modelAnswer": "For the Library Seat Finder project using Python and PostgreSQL, I created a table tracking seat events with seat ID, status, and timestamp, adding indexes to keep seat map queries fast. At scale, a single database would bottleneck under heavy traffic, which could be handled by implementing a Redis cache or database replicas, building on the project's success in reducing student search time by [percentage]%."
+     },
+     {
+      "question": "Explain the difference between a HashMap and a TreeMap, and when you would pick each.",
+      "structure": {
+       "score": 4,
+       "evidence": "A HashMap gives average constant time lookups using hashing, but it has no ordering."
+      },
+      "relevance": {
+       "score": 5,
+       "evidence": "I would use a HashMap by default, and a TreeMap when I need sorted iteration"
+      },
+      "depth": {
+       "score": 4,
+       "evidence": "A TreeMap keeps keys sorted using a red black tree, so operations are logarithmic, and you get range queries."
+      },
+      "clarity": {
+       "score": 4,
+       "evidence": "like a leaderboard, sorry, or finding the nearest key."
+      },
+      "situation": false,
+      "task": false,
+      "action": true,
+      "result": false,
+      "good": "Demonstrated solid knowledge of data structures by explaining time complexities, underlying implementations (hashtables vs. Red-Black trees), and appropriate use cases.",
+      "fix": "Avoid filler words and self-correcting hesitation like 'sorry' to convey greater technical confidence during core CS questions.",
+      "modelAnswer": "HashMap provides O(1) average time complexity using hash tables for unordered key-value pairs, while TreeMap provides O(log n) operations by maintaining sorted order via a Red-Black tree. I use HashMap by default for fast lookups, and TreeMap when I need ordered key traversal, range queries, or finding boundary keys."
+     },
+     {
+      "question": "What happens when you type a URL into a browser and press enter?",
+      "structure": {
+       "score": 4,
+       "evidence": "First the browser checks its cache, then DNS gives the IP address."
+      },
+      "relevance": {
+       "score": 5,
+       "evidence": "It sends a request, the server responds, and the browser shows the page."
+      },
+      "depth": {
+       "score": 2,
+       "evidence": "for https there is, um, some handshake."
+      },
+      "clarity": {
+       "score": 3,
+       "evidence": "I am not sure about what happens inside the load balancer, uh, I have only read about it."
+      },
+      "situation": false,
+      "task": false,
+      "action": true,
+      "result": false,
+      "good": "Covered the standard web request flow sequentially from caching and DNS resolution to rendering the response.",
+      "fix": "Explain specific lower-level network protocol steps like the TCP three-way handshake and TLS negotiation rather than using vague phrasing like 'some handshake'.",
+      "modelAnswer": "When entering a URL, the browser checks local cache and performs a DNS lookup to resolve the server IP address. It then establishes a connection using a TCP three-way handshake and TLS handshake for HTTPS before sending an HTTP request, processing the server's response, and rendering the web page."
+     }
+    ],
+    "topFixes": [
+     "Quantify achievements with concrete resume metrics (e.g., updates under 1 second, 30% reduction in search time) rather than subjective statements like 'felt much faster'.",
+     "Elaborate with deeper technical specifics on core topics, explicitly naming network protocols (TCP/TLS handshakes) and database scaling mechanisms (Redis, read replicas).",
+     "Eliminate tentative language ('um', 'uh', 'maybe', 'sorry', 'I am not sure') to sound authoritative on fundamentals."
+    ]
+   },
+   "pauses": [
+    {
+     "startMs": 86850,
+     "endMs": 91150
+    }
+   ]
   }
  },
  "intros": {
@@ -422,25 +427,29 @@
    }
   },
   "demo-i2": {
-   "transcript": "Hello, I am Ishita Rao, a final year computer science student at PES University in Bengaluru. I enjoy building backend systems that people actually use. I built a campus attendance app that 400 students used across six classes, and library seat finder, where I cut a slow query from 900 milliseconds to 80. At my Bright Labs internship I built a Kafka consumer in Java that handled about 5,000 events a day. I want to join Razorpay as an SDE 1 because payments is a place where correctness matters, and I like that kind of problem. Thank you.",
+   "transcript": "Hello, I am Ishita Rao, a final year computer science student at PES University in Bengaluru. I enjoy building backend systems that, you know, people actually use. I built a campus attendance app that 400 students used across six classes, and library seat finder, where I cut a slow query from 900 milliseconds to 80. At my Brightlabs internship I built a Kafka consumer in Java. Uh, I want to join Razorpay as an SDE 1 because payments is a place where correctness matters. Thank you.",
    "delivery": {
-    "words": 98,
-    "speakingMs": 37600,
-    "wpm": 156.38297872340425,
-    "fillerCount": 2,
+    "words": 86,
+    "speakingMs": 39500,
+    "wpm": 130.63291139240508,
+    "fillerCount": 3,
     "topFillers": {
+     "you know": 1,
      "actually": 1,
-     "kind of": 1
+     "uh": 1
     },
-    "longestPause": null,
-    "longPauses": 0,
-    "steadinessDb": 5.134419171626106,
-    "score": 88
+    "longestPause": {
+     "startMs": 28350,
+     "endMs": 33250
+    },
+    "longPauses": 1,
+    "steadinessDb": 5.031137614232171,
+    "score": 74
    },
    "evaluation": {
-    "headline": "Clear, structured, and tailored for Razorpay SDE 1",
+    "headline": "Clear introduction with strong metrics and clear target",
     "clarity": {
-     "score": 5,
+     "score": 4,
      "evidence": "I built a campus attendance app that 400 students used across six classes, and library seat finder, where I cut a slow query from 900 milliseconds to 80."
     },
     "structure": {
@@ -448,27 +457,27 @@
      "evidence": "Hello, I am Ishita Rao, a final year computer science student at PES University in Bengaluru."
     },
     "confidence": {
-     "score": 5,
-     "evidence": "I enjoy building backend systems that people actually use."
+     "score": 3,
+     "evidence": "that, you know, people actually use."
     },
     "who": {
      "covered": true,
      "evidence": "Hello, I am Ishita Rao, a final year computer science student at PES University in Bengaluru.",
-     "note": "Fully covered with name, final-year status, branch, and college."
+     "note": "Includes name, final-year status, branch, and university."
     },
     "what": {
      "covered": true,
      "evidence": "I built a campus attendance app that 400 students used across six classes, and library seat finder, where I cut a slow query from 900 milliseconds to 80.",
-     "note": "Fully covered with specific project details and impact metrics."
+     "note": "Mentions concrete projects and internship experience."
     },
     "why": {
      "covered": true,
-     "evidence": "I want to join Razorpay as an SDE 1 because payments is a place where correctness matters, and I like that kind of problem.",
-     "note": "Fully covered with company name, role, and domain rationale."
+     "evidence": "Uh, I want to join Razorpay as an SDE 1 because payments is a place where correctness matters.",
+     "note": "Explains why she wants to join Razorpay as an SDE 1."
     },
-    "good": "Excellent use of quantitative metrics and a strong direct connection to Razorpay.",
-    "fix": "Ensure internship details spoken in your pitch align directly with your resume points to prevent follow-up confusion.",
-    "stronger": "Hello, I am Ishita Rao, a final-year Computer Science and Engineering student at PES University, Bengaluru. I enjoy building backend systems that solve real user problems. I developed a campus attendance app using Flutter and Firebase that 400 students used across six classes. I also built a library seat finder using Python and PostgreSQL, where I optimized a query latency from 900 milliseconds down to 80 milliseconds. During my software internship at Brightlabs, I worked with Java, Spring Boot, and SQL to fix bugs and build internal reports. I want to join Razorpay as an SDE 1 because payment systems require absolute correctness, and that is precisely the kind of engineering problem I want to solve."
+    "good": "You effectively quantified your project impacts using crisp technical metrics like 400 users and cutting query latency to 80ms.",
+    "fix": "Remove filler words like 'you know' and 'uh' to project complete ownership and technical confidence.",
+    "stronger": "Hello, I am Ishita Rao, a final-year Computer Science student at PES University in Bengaluru. I focus on building reliable backend systems that scale. I built a campus attendance app using Flutter and Firebase for 400 students across six classes, and a library seat finder using Python and PostgreSQL where I reduced query latency from 900 milliseconds to 80. During my internship at Brightlabs, I worked with Java, Spring Boot, SQL, and built a Kafka consumer. I want to join Razorpay as an SDE 1 because backend engineering in payments requires absolute correctness and performance."
    }
   }
  },
