@@ -67,3 +67,6 @@ String _friendly(String raw) {
   }
   return 'The AI request failed. Try again.';
 }
+
+/// The same plain-language reason [generateStructured] shows, for other Gemini calls.
+String friendlyAiMessage(String raw) => _friendly(raw);

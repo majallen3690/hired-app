@@ -7,7 +7,10 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/glass.dart';
 import '../../resume/resume_flow.dart';
+import '../../../core/ai/structured.dart';
+import '../data/company_brief_ai.dart';
 import '../data/session_store.dart';
+import '../domain/company_brief.dart';
 import '../domain/interview_models.dart';
 import '../interview_controller.dart';
 import '../interview_prefill.dart';
@@ -30,6 +33,9 @@ class _State extends ConsumerState<InterviewSetupScreen> {
   var _level = Difficulty.real;
   var _lang = InterviewLang.english;
   var _roleFilled = false;
+  CompanyBrief? _brief;
+  var _briefBusy = false;
+  String? _briefError;
 
   @override
   void initState() {
@@ -41,6 +47,7 @@ class _State extends ConsumerState<InterviewSetupScreen> {
       _roleFilled = true;
       // A provider cannot be changed while the widget tree is being built.
       Future.microtask(() => ref.read(interviewPrefillProvider.notifier).clear());
+      if (prefill.company.trim().isNotEmpty) Future.microtask(_lookUp);
     } else if (AppPrefs.targetRole.isNotEmpty && !AppDir.demo) {
       _role.text = AppPrefs.targetRole;
       _roleFilled = true;
@@ -53,6 +60,51 @@ class _State extends ConsumerState<InterviewSetupScreen> {
     _company.dispose();
     super.dispose();
   }
+
+  Future<void> _lookUp() async {
+    final company = _company.text.trim();
+    if (company.isEmpty || _briefBusy) return;
+    setState(() {
+      _briefBusy = true;
+      _briefError = null;
+    });
+    try {
+      final b = await const CompanyBriefAi().fetch(company, _role.text.trim().isEmpty ? 'a software role' : _role.text.trim());
+      if (mounted && _company.text.trim() == company) setState(() => _brief = b);
+    } on AiException catch (e) {
+      if (mounted) setState(() => _briefError = e.message);
+    } finally {
+      if (mounted) setState(() => _briefBusy = false);
+    }
+  }
+
+  Widget _briefCard(HiredPalette c, CompanyBrief b) => Glass(
+        padding: const EdgeInsets.all(HiredSpace.lg),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.travel_explore_rounded, size: 18, color: c.signal),
+            const SizedBox(width: HiredSpace.sm),
+            Expanded(child: Text('About ${b.company}', style: HiredText.body.copyWith(color: c.text, fontWeight: FontWeight.w600))),
+            Tag(b.grounded ? 'From the web' : 'No sources found', tone: b.grounded ? TagTone.signal : TagTone.warn),
+          ]),
+          const SizedBox(height: HiredSpace.sm),
+          Text(b.summary, style: HiredText.small.copyWith(color: c.text2)),
+          if (b.interviewStyle != null) ...[
+            const SizedBox(height: HiredSpace.sm),
+            Text('Interviews: ${b.interviewStyle}', style: HiredText.small.copyWith(color: c.text2)),
+          ],
+          if (b.recent != null) ...[
+            const SizedBox(height: HiredSpace.sm),
+            Text('Recent: ${b.recent}', style: HiredText.small.copyWith(color: c.text2)),
+          ],
+          if (b.grounded) ...[
+            const SizedBox(height: HiredSpace.sm),
+            Text('Sources: ${b.sources.map((s) => s.title).join(' · ')}', style: HiredText.tiny.copyWith(color: c.text3)),
+          ],
+          const SizedBox(height: HiredSpace.sm),
+          Text('The interviewer will use this to ask company-specific questions.', style: HiredText.tiny.copyWith(color: c.text3)),
+        ]),
+      );
 
   List<String> _projects(Map<String, dynamic> resume) => [
         for (final p in (resume['projects'] as List? ?? const []))
@@ -101,7 +153,44 @@ class _State extends ConsumerState<InterviewSetupScreen> {
             const SizedBox(height: HiredSpace.sm),
             _field(c, _role, 'Role, for example SDE-1', Icons.work_outline_rounded),
             const SizedBox(height: HiredSpace.md),
-            _field(c, _company, 'Company (optional)', Icons.apartment_rounded),
+            _field(c, _company, 'Company (optional)', Icons.apartment_rounded, onChanged: (_) {
+              if (_brief != null || _briefError != null) {
+                setState(() {
+                  _brief = null;
+                  _briefError = null;
+                });
+              }
+            }),
+            ListenableBuilder(
+              listenable: _company,
+              builder: (context, _) {
+                if (_company.text.trim().isEmpty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: HiredSpace.sm),
+                  child: _briefBusy
+                      ? Row(children: [
+                          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                          const SizedBox(width: HiredSpace.sm),
+                          Text('Looking up ${_company.text.trim()}…', style: HiredText.small.copyWith(color: c.text3)),
+                        ])
+                      : _brief == null
+                          ? OutlineAction(
+                              label: 'Brief me on ${_company.text.trim()}',
+                              icon: Icons.travel_explore_rounded,
+                              onPressed: _lookUp,
+                            )
+                          : const SizedBox.shrink(),
+                );
+              },
+            ),
+            if (_briefError != null) ...[
+              const SizedBox(height: HiredSpace.sm),
+              Text('$_briefError You can still start without it.', style: HiredText.small.copyWith(color: c.bad)),
+            ],
+            if (_brief != null) ...[
+              const SizedBox(height: HiredSpace.md),
+              _briefCard(c, _brief!),
+            ],
             const SizedBox(height: HiredSpace.xl),
             const SectionLabel('Company style'),
             const SizedBox(height: HiredSpace.sm),
@@ -163,7 +252,7 @@ class _State extends ConsumerState<InterviewSetupScreen> {
                           difficulty: _level,
                           language: _lang,
                         );
-                        ref.read(interviewControllerProvider.notifier).start(config, resume);
+                        ref.read(interviewControllerProvider.notifier).start(config, resume, brief: _brief);
                         context.push('/interview/live');
                       },
               ),
@@ -210,8 +299,9 @@ class _State extends ConsumerState<InterviewSetupScreen> {
     return today ? 'Today, $hm' : '${l.day}/${l.month}, $hm';
   }
 
-  Widget _field(HiredPalette c, TextEditingController ctl, String hint, IconData icon) => TextField(
+  Widget _field(HiredPalette c, TextEditingController ctl, String hint, IconData icon, {ValueChanged<String>? onChanged}) => TextField(
         controller: ctl,
+        onChanged: onChanged,
         style: HiredText.body.copyWith(color: c.text),
         decoration: InputDecoration(
           hintText: hint,

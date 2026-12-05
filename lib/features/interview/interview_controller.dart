@@ -8,6 +8,7 @@ import '../home/scores_provider.dart';
 import 'data/interview_ai.dart';
 import 'data/session_store.dart';
 import 'domain/evaluation_models.dart';
+import 'domain/company_brief.dart';
 import 'domain/interview_models.dart';
 import 'domain/speech_metrics.dart';
 import 'live/live_interview_service.dart';
@@ -107,11 +108,11 @@ class InterviewController extends Notifier<InterviewState> {
     return const InterviewState();
   }
 
-  Future<void> start(InterviewConfig config, Map<String, dynamic> resume) async {
+  Future<void> start(InterviewConfig config, Map<String, dynamic> resume, {CompanyBrief? brief}) async {
     _resume = resume;
     _stdTurns.clear();
     state = InterviewState(phase: InterviewPhase.connecting, config: config, startedAt: DateTime.now());
-    final svc = LiveInterviewService(config: config, persona: buildPersona(config, resume));
+    final svc = LiveInterviewService(config: config, persona: buildPersona(config, resume, companyBrief: brief?.promptText));
     _svc = svc;
     _sub = svc.events.listen(_onEvent);
     try {
@@ -124,14 +125,14 @@ class InterviewController extends Notifier<InterviewState> {
         await svc.end();
       } catch (_) {}
       _svc = null;
-      await _startStandard(config, resume);
+      await _startStandard(config, resume, brief);
     }
   }
 
   /// The quiet fallback: same evaluation, just question by question.
-  Future<void> _startStandard(InterviewConfig config, Map<String, dynamic> resume) async {
+  Future<void> _startStandard(InterviewConfig config, Map<String, dynamic> resume, [CompanyBrief? brief]) async {
     try {
-      final qs = await _ai.planQuestions(config: config, resume: resume);
+      final qs = await _ai.planQuestions(config: config, resume: resume, companyBrief: brief?.promptText);
       _stdClock
         ..reset()
         ..start();

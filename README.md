@@ -26,6 +26,9 @@ Features:
 - **LinkedIn profile (optional).** Add the PDF LinkedIn makes with Save to PDF, or paste the text. It is read into the same
   shape as a resume and merged in: only things the resume lacks are added, and the resume's own wording is never replaced.
   The interviewer and the match then see both.
+- **Company Mode.** Enter a company on the interview setup and get a short brief (what they do, how they interview, recent news).
+  It tries Google Search grounding and shows the sources; if the free tier refuses search it falls back to the model's own
+  knowledge, labelled "No sources found" with no news line. The interviewer then asks company-specific questions.
 - **Live mock interview.** Gemini Live voice interviewer, picks questions from your resume, adapts to your answers.
   Falls back to a quiet question-by-question mode if Live cannot connect. Report, then **Coach Replay**: a scrubbable
   recording with filler and pause markers and a synced transcript.

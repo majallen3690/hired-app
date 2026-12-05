@@ -163,12 +163,17 @@ class InterviewAi {
   }
 
   /// Standard-mode fallback: the questions up front, grounded in the resume.
-  Future<List<String>> planQuestions({required InterviewConfig config, required Map<String, dynamic> resume}) {
+  Future<List<String>> planQuestions({
+    required InterviewConfig config,
+    required Map<String, dynamic> resume,
+    String? companyBrief,
+  }) {
     return generateStructured<List<String>>(
       model: AiConfig.fastModel,
       system: 'Write exactly ${config.questionCount} interview questions for a campus placement. ${_roundBrief(config.round)} '
           '${_difficultyBrief(config.difficulty)} Ground at least the first three in specific projects or experience on '
           'the resume. One sentence each, answerable in about two minutes. '
+          '${companyBrief == null ? '' : 'Make one question specific to the company: $companyBrief '}'
           '${config.language == InterviewLang.hinglish ? 'Write in Hinglish (Hindi and English in Roman script).' : ''}',
       parts: [TextPart('ROLE: ${config.title}\n\nRESUME:\n${resumeDigest(resume)}')],
       schema: Schema.object(properties: {'questions': Schema.array(items: _str())}),
