@@ -26,6 +26,8 @@ Features:
 - **LinkedIn profile (optional).** Add the PDF LinkedIn makes with Save to PDF, or paste the text. It is read into the same
   shape as a resume and merged in: only things the resume lacks are added, and the resume's own wording is never replaced.
   The interviewer and the match then see both.
+- **Review what we read.** The parsed resume is shown as editable fields (name, skills, roles, projects, bullets, education,
+  certifications). Fix a misread line and matches, the interviewer and the PDF export all use your edit.
 - **Compare jobs.** Paste up to three job descriptions and your resume is matched to each, ranked best fit first with the
   three component scores, the top missing skills and the gap to the best. Tap one for the full breakdown.
 - **Resume PDF export.** Tap "Use in my resume" on a rewrite to put it into your saved resume, then export a plain one-column,

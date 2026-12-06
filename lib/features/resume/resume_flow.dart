@@ -11,6 +11,7 @@ import '../../core/storage/app_dir.dart';
 import '../home/scores_provider.dart';
 import 'data/resume_ai.dart';
 import 'domain/match_models.dart';
+import 'domain/resume_edit.dart';
 import 'domain/resume_export.dart';
 import 'data/resume_pdf.dart';
 import 'domain/profile_merge.dart';
@@ -218,6 +219,15 @@ class ResumeFlowNotifier extends Notifier<ResumeFlow> {
     if (extra != null) resume = mergeProfiles(resume, extra).merged;
     state = state.copyWith(resume: resume);
     return resume;
+  }
+
+  /// Saves a hand-edited resume. Returns false (and changes nothing) if it would have no name.
+  bool saveEdited(Map<String, dynamic> edited) {
+    final cleaned = cleanResume(edited);
+    if (!isSavable(cleaned)) return false;
+    state = state.copyWith(resume: cleaned);
+    _saveParsed(cleaned, state.targetRole ?? '');
+    return true;
   }
 
   /// Opens a result from the comparison as the full result screen.

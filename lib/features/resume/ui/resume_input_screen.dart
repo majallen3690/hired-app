@@ -78,6 +78,25 @@ class _State extends ConsumerState<ResumeInputScreen> {
               ],
             ),
           ),
+          if (flow.resume != null) ...[
+            const SizedBox(height: HiredSpace.sm),
+            Glass(
+              onTap: () => context.push('/resume/edit'),
+              padding: const EdgeInsets.symmetric(horizontal: HiredSpace.lg, vertical: 14),
+              child: Row(children: [
+                Icon(Icons.edit_note_rounded, color: c.text2),
+                const SizedBox(width: HiredSpace.md),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Review what we read', style: HiredText.body.copyWith(color: c.text, fontWeight: FontWeight.w500)),
+                    Text('Fix anything we got wrong. Matches and the interview use your edits.',
+                        style: HiredText.tiny.copyWith(color: c.text3)),
+                  ]),
+                ),
+                Icon(Icons.chevron_right_rounded, color: c.text3),
+              ]),
+            ),
+          ],
           const SizedBox(height: HiredSpace.sm),
           Glass(
             onTap: () => showLinkedInSheet(context),
