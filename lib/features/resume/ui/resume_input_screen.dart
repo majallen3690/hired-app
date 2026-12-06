@@ -150,6 +150,8 @@ class _State extends ConsumerState<ResumeInputScreen> {
                   }
                 : null,
           ),
+          const SizedBox(height: HiredSpace.sm),
+          Center(child: TextAction(label: 'Compare up to 3 jobs instead', onPressed: () => context.push('/resume/compare'))),
         ],
       ),
     );

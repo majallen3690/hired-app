@@ -209,6 +209,24 @@ class ResumeFlowNotifier extends Notifier<ResumeFlow> {
     }
   }
 
+  /// The parsed resume, reading the chosen PDF first if it has not been parsed yet. Null when there is nothing to read.
+  Future<Map<String, dynamic>?> ensureResume() async {
+    var resume = state.resume;
+    if (resume != null || state.pdf == null) return resume;
+    resume = await _ai.parse(state.pdf!);
+    final extra = state.linkedin;
+    if (extra != null) resume = mergeProfiles(resume, extra).merged;
+    state = state.copyWith(resume: resume);
+    return resume;
+  }
+
+  /// Opens a result from the comparison as the full result screen.
+  void openResult(MatchResult result, String jd) {
+    state = state.copyWith(stage: FlowStage.done, match: result, targetRole: result.role, jd: jd);
+    final r = state.resume;
+    if (r != null) _saveParsed(r, result.role);
+  }
+
   /// Puts a chosen rewrite into the saved resume, so the exported PDF carries it.
   void useRewrite(String original, String text) {
     final r = state.resume;

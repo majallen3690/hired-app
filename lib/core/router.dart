@@ -22,6 +22,7 @@ import '../features/interview/ui/interview_live_screen.dart';
 import '../features/interview/ui/interview_report_screen.dart';
 import '../features/interview/ui/interview_setup_screen.dart';
 import '../features/resume/ui/analysing_screen.dart';
+import '../features/resume/ui/compare_screen.dart';
 import '../features/resume/ui/result_screen.dart';
 import '../features/resume/ui/resume_input_screen.dart';
 import 'motion/motion.dart';
@@ -256,6 +257,7 @@ final router = GoRouter(
             routes: [
               GoRoute(path: 'analysing', builder: (_, __) => const AnalysingScreen()),
               GoRoute(path: 'result', builder: (_, __) => const ResultScreen()),
+              GoRoute(path: 'compare', builder: (_, __) => const CompareScreen()),
             ],
           ),
         ]),
