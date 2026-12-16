@@ -1,13 +1,23 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:firebase_ai/firebase_ai.dart';
 
 import '../../../core/ai/structured.dart';
 import '../../../core/config/ai_config.dart';
+import '../../../core/storage/app_dir.dart';
 import '../domain/match_models.dart';
+import '../domain/match_stability.dart';
+import 'jd_requirement_cache.dart';
 
 Schema _str({bool nullable = false}) => Schema.string(nullable: nullable);
+
+/// One cache for the app, kept with the rest of the user's data so "Delete my data" removes it too.
+final jdCache = JdRequirementCache(locate: () async => File('${(await AppDir.root()).path}/${AppDir.jdCacheFile}'));
+
+/// Results for exact resume and job pairs already scored, so a rerun shows the same number.
+final matchCache = MatchResultCache(locate: () async => File('${(await AppDir.root()).path}/${AppDir.matchCacheFile}'));
 
 class ResumeAi {
   const ResumeAi();
@@ -89,26 +99,64 @@ class ResumeAi {
         _ => '',
       };
 
-  Future<MatchResult> match(Map<String, dynamic> resume, String jd) {
+  /// What a job asks for, read from the job description alone. Cached per job (see [jdCache]), so every resume and
+  /// every rerun is measured against the same list.
+  Future<JdRequirements> requirements(String jd, {String model = AiConfig.textModel}) {
+    return generateStructured<JdRequirements>(
+      model: model,
+      system: 'List every distinct skill or requirement this job description asks for, 8 to 16 items. Use the '
+          'wording of the job description, one skill per item, no duplicates. required is true only when the text '
+          'says it is required or a must; preferred, nice-to-have or bonus items are false. role is the job title.',
+      parts: [TextPart('JOB DESCRIPTION:\n$jd')],
+      schema: Schema.object(properties: {
+        'role': _str(),
+        'items': Schema.array(items: Schema.object(properties: {'skill': _str(), 'required': Schema.boolean()})),
+      }),
+      parse: (j) {
+        final r = JdRequirements.fromJson(j);
+        if (r.items.length < 3) throw const FormatException('too few requirements');
+        return r;
+      },
+      temperature: 0,
+    );
+  }
+
+  /// Scores a resume against a job. The same resume and job give back the saved result ([matchCache]); set
+  /// [reuse] false to grade afresh (the variance probe and the demo forge, which measure the pipeline itself).
+  /// [model] and [cache] are only changed by the variance probe, to compare pipelines without touching the app's cache.
+  Future<MatchResult> match(
+    Map<String, dynamic> resume,
+    String jd, {
+    String model = AiConfig.textModel,
+    JdRequirementCache? cache,
+    bool reuse = true,
+  }) {
+    Future<MatchResult> grade() => _grade(resume, jd, model, cache ?? jdCache);
+    return reuse ? matchCache.get(resume, jd, model, grade) : grade();
+  }
+
+  Future<MatchResult> _grade(Map<String, dynamic> resume, String jd, String model, JdRequirementCache cache) async {
+    final asked = await cache.get(jd, () => requirements(jd, model: model));
+    final list = [for (final a in asked.items) '- ${a.skill}${a.required ? ' (required)' : ''}'].join('\n');
     return generateStructured<MatchResult>(
-      model: AiConfig.textModel,
-      system: 'You grade a resume against a job description. List every distinct skill or requirement the JD asks for '
-          '(8 to 16 items, required vs preferred). For each: matched is true only if the resume states it or an exact '
-          'synonym; relevance is 0 to 1 for how well the resume as a whole answers it even without the word; evidence '
-          'is ONE verbatim line copied from the resume, or null if there is none. Never invent evidence. '
-          'Rubric scores are 0 to 100: relevance to the role, impact (are results quantified), ATS formatting. '
+      model: model,
+      system: 'You grade a resume against a fixed list of job requirements. Grade EVERY listed requirement, once, '
+          'using its exact wording as skill; add nothing. matched is true only if the resume states it or an exact '
+          'synonym. level is how well the resume as a whole answers it even without the word: none, partial or '
+          'strong. evidence is ONE verbatim line copied from the resume, or null if there is none. Never invent '
+          'evidence. Rubric levels are 1 to 5. relevance: 1 unrelated, 3 some related work, 5 directly does this job. '
+          'impact: 1 no results stated, 3 some results without numbers, 5 most bullets have measured results. '
+          'ats: 1 unreadable structure, 3 standard sections with gaps, 5 clean standard sections and plain wording. '
           'Give 3 to 5 section notes with evidence, and the 5 highest-value fixes, most important first.',
-      parts: [TextPart('RESUME JSON:\n${jsonEncode(resume)}\n\nJOB DESCRIPTION:\n$jd')],
+      parts: [TextPart('RESUME JSON:\n${jsonEncode(resume)}\n\nREQUIREMENTS:\n$list\n\nJOB DESCRIPTION:\n$jd')],
       schema: Schema.object(
         properties: {
-          'role': _str(),
-          'requirements': Schema.array(
+          'grades': Schema.array(
             items: Schema.object(
               properties: {
                 'skill': _str(),
-                'required': Schema.boolean(),
                 'matched': Schema.boolean(),
-                'relevance': Schema.number(),
+                'level': Schema.enumString(enumValues: relevanceLevels),
                 'evidence': _str(nullable: true),
               },
             ),
@@ -127,8 +175,23 @@ class ResumeAi {
         },
       ),
       parse: (j) {
-        final r = MatchResult.fromJson(j).withVerifiedEvidence(_resumeText(resume));
+        final rubric = j['rubric'] as Map<String, dynamic>;
+        final claimed = MatchResult(
+          role: asked.role,
+          requirements: gradeAgainst(asked.items, (j['grades'] as List).cast<Map<String, dynamic>>()),
+          rubric: Rubric(
+            relevance: rubricOf(rubric['relevance'] as num),
+            impact: rubricOf(rubric['impact'] as num),
+            ats: rubricOf(rubric['ats'] as num),
+          ),
+          sections: [for (final s in j['sections'] as List) SectionFeedback.fromJson(s as Map<String, dynamic>)],
+          fixes: [for (final f in j['fixes'] as List) f as String],
+        );
+        final r = claimed.withVerifiedEvidence(_resumeText(resume));
         if (r.requirements.isEmpty) throw const FormatException('no requirements');
+        if (evidenceCollapsed(claimed.requirements, r.requirements)) {
+          throw const FormatException('evidence lines were not copied verbatim from the resume');
+        }
         return r;
       },
       temperature: 0,

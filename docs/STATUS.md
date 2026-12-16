@@ -174,9 +174,24 @@ Second polish round (verified on the emulator unless noted):
 - Demo scores were made more realistic by changing only the authored inputs (`tool/demo/script.json`: answers with fillers, hesitations, a long pause and less detail) and re-running the real pipelines, never by editing a score. Interview now climbs 47, 74, 86; Speaking reads 90; readiness 72 ("3 of 4"). The streak still shows "No streak yet" because the newest activity is 2 days old and a streak is only counted from real consecutive days.
 - Not verified: Coach Replay on the synthetic audio, reminders for the two upcoming interviews
 
+## Score stability (December 2026, see `docs/VARIANCE.md`)
+- Measured with a probe that runs inside the app (`lib/dev/variance_probe.dart`): the old match ranged 53 to 77 on
+  identical input (10 runs, `flash`) because the model wrote a new requirement list (10 to 14 items) every call.
+- Fixed: the job's requirement list is read once and cached per job; grading uses none/partial/strong levels and an
+  anchored 1 to 5 rubric; a collapse guard retries answers whose evidence was not copied verbatim; the same resume and
+  job return the saved result. One fresh grading now moves within about 10 points (std. dev. 3.9 against 5.7 for the
+  old pipeline on the same model and day); a rerun in the app shows the same number.
+- Not done: the per-call target of 3 points (borderline compound skills still flip); the new pipeline on `flash`
+  (its daily free quota ran out during measurement, so it was measured on `flash-lite`); re-forging the demo's
+  resume scores, which came from the old pipeline; re-measuring interview and intro scores.
+- The daily free `flash` quota ran out after about a dozen match calls. It is shared by every user of the project.
+- Privacy text now says what the free Gemini tier allows (Google may use what is sent to improve its products, and
+  people may review it): onboarding privacy slide and the photo consent sheet. The privacy slide was also made to fit
+  a 360x640 phone (widget test).
+- Competitor research and a head-to-head against plain Gemini: `docs/COMPARISON.md`. Plan for a two-week test with
+  ten real students: `docs/USER_TEST.md`.
+
 ## Known behaviour
-- Match score varies a few points between runs of the same inputs (38 to 46 seen): Gemini re-extracts the
-  requirement list each time. Temperature is 0. A fix if it matters for the demo: cache the result per (resume, JD) hash.
 - The sample resume is deliberately thin, so it scores in the 40s. The demo story (62 then 71) needs a stronger
   sample resume or a tailored JD; do not hard-code scores.
 

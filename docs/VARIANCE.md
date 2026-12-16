@@ -1,0 +1,88 @@
+# How much the resume score moves on the same input
+
+The council review of the app said the readiness number cannot be trusted if it moves when nothing changes: the
+resume match had been seen at 79, 67 and 59 on the same resume and job. This is what was measured, what was changed,
+and what is still true.
+
+## How it was measured
+
+`lib/dev/variance_probe.dart` runs inside the app on the emulator (`--dart-define=VARIANCE_PROBE=true`) and scores
+the same input again and again through the app's real code. Input: the demo persona's second resume
+(`assets/demo/resumes.json`, `v2`) and the Razorpay job (`assets/demo/jds/razorpay.txt`). Raw runs and summaries
+are in [variance/](variance/). Statistics come from `lib/dev/spread.dart` (sample standard deviation), which has
+its own tests.
+
+Run it again:
+
+```
+flutter run --dart-define=VARIANCE_PROBE=true --dart-define=VARIANCE_LABEL=name
+# optional: --dart-define=VARIANCE_RUNS=10 --dart-define=VARIANCE_ONLY=match,legacy,naive1,naive0,interview,intro
+#           --dart-define=VARIANCE_MODEL=gemini-3.5-flash-lite
+adb pull /sdcard/Android/data/com.hired.hired/files/variance_name.json docs/variance/
+```
+
+## Why it moved
+
+Temperature was already 0. The match asked the model, in one call, to write the job's requirement list and grade the
+resume against it. The list came back with 10 to 14 items, 6 to 11 of them "required", a different list each run.
+The keyword score is a share of that list, so its total changed every time. The semantic score was a free decimal
+per item and the rubric three free numbers from 0 to 100, which drifted too.
+
+## What changed
+
+1. **The job's requirement list is read once, from the job description alone, and kept on the phone**
+   (`JdRequirementCache`, keyed by the job text with spacing and case ignored). Every resume and every rerun is
+   graded against the same list. The list cannot shrink: a requirement the model skips is a malformed answer and is
+   asked again.
+2. **Fixed levels instead of free numbers:** relevance is none, partial or strong (0, 0.5, 1); the rubric is 1 to 5
+   with a written anchor for 1, 3 and 5.
+3. **Collapse guard:** if most of the matches the model claims lose their evidence to the verbatim check (it wrote
+   the lines in its own words), the answer is treated as malformed and asked again, instead of scoring the resume as
+   matching nothing. One probe run before the guard scored 32 between runs of 48 to 56 for exactly this reason.
+4. **Same pair, same result:** a resume and job already scored return the saved result
+   (`MatchResultCache`, newest 20). Any edit to the resume or the job is scored afresh.
+
+Both caches are in the user's data folder, so "Delete my data" removes them.
+
+## Results
+
+Same resume and job, scored repeatedly. "Range" is highest minus lowest.
+
+| Pipeline | Model | Runs | Scores | Range | Std. dev. | Median |
+|---|---|---|---|---|---|---|
+| Old (one call) | flash | 10 | 58 77 56 61 58 58 56 53 57 60 | 24 | 6.6 | 58 |
+| Old (one call) | flash-lite | 8 | 61 68 77 63 69 61 69 73 | 16 | 5.7 | 68.5 |
+| New, before the collapse guard | flash-lite | 8 | 48 51 48 **32** 48 56 56 55 | 24 (8 without the 32) | 7.8 | 49.5 |
+| New, with the guard | flash-lite | 8 | 52 55 62 61 62 56 62 59 | 10 | 3.9 | 60 |
+| New, through the app | any | any | identical (saved result) | 0 | 0 | |
+
+The daily free quota for `gemini-3.5-flash` ran out after the old-pipeline runs, so the new pipeline was measured on
+`gemini-3.5-flash-lite`, with the old pipeline run again on the same model the same day for a fair comparison. The
+new pipeline has not yet been measured on `flash`.
+
+## What is still true
+
+- **Each fresh grading still moves by up to about 10 points.** What moves now is two or three borderline
+  requirements flipping between matched and not, almost always compound ones the model wrote as one item ("Git and
+  CI/CD pipelines", "data structures, algorithms and object-oriented design"), which a resume half meets. The
+  target from the review (within 3 points) is not met per call. Majority voting over three gradings would tighten
+  it but would triple the Gemini calls, and the daily free quota is already the tighter limit.
+- **So a change of a few points after editing the resume can be noise.** A rerun of the same resume shows the same
+  number (saved result), but a small edit is a fresh grading.
+- **Two phones can read the same job differently.** The list is fixed per phone after the first read, but a fresh
+  install read the Razorpay job as 15 items once and 12 another time. Sharing one list per job across users would
+  need a server, which the app deliberately does not have.
+- **The new scores sit lower than the old ones** for the same resume (median about 50 to 60 against 58 to 68): more
+  requirements and an anchored rubric. Neither is "correct"; there is no ground truth. The demo's stored resume
+  scores (49, 63, 79) came from the old pipeline and should be regenerated with the forge once the `flash` quota
+  allows.
+- **The collapse guard has not been seen to fire live**; no collapse happened in the eight guarded runs. It is
+  covered by unit tests.
+- **Interview and intro scores were not re-measured.** They already use 1 to 5 levels per answer with quotes; the
+  probe has `interview` and `intro` checks ready for a day with `flash` quota.
+
+## The free quota
+
+About a dozen `gemini-3.5-flash` match calls (plus retries) used up the project's daily free quota on the day of
+measurement. The quota is per project, not per user, so on the free tier a handful of students using the app on the
+same day can run it out for everyone. This matters more for a launch than the variance does.

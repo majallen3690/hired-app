@@ -56,7 +56,12 @@ Features:
   rating is capped.
 - Nothing is faked: if the AI is unavailable, the app says so instead of showing a made-up result.
 - Numbers like pace, fillers and pauses are computed in Dart from the audio, not asked of the model.
-- Your data stays on your phone. Only what you send for scoring goes to Gemini. "Delete my data" is in Settings.
+- Your history stays on your phone. Only what you send for scoring goes to Gemini. "Delete my data" is in Settings.
+- On the free (Spark) tier, Google's Gemini API terms let Google use what is sent to improve its products, and people
+  may review it. The app says so on the privacy slide and before the first photo. A paid tier would need paid Gemini
+  quota to change that. The free tier also may not be offered to users in the EEA, Switzerland or the UK.
+- The same resume and job give the same requirement list every time: the list is read from the job once and kept
+  on the phone, and the resume is graded against it with fixed levels. See [docs/VARIANCE.md](docs/VARIANCE.md).
 
 ## Tech
 
@@ -92,6 +97,9 @@ flutter test
 - [docs/DECISIONS.md](docs/DECISIONS.md): why choices were made (free tier, no backend, and so on)
 - [docs/DEMO.md](docs/DEMO.md): how demo mode is produced from the real pipelines
 - [docs/IOS.md](docs/IOS.md): running on an iPhone without a Mac
+- [docs/VARIANCE.md](docs/VARIANCE.md): how much the resume score moves on the same input, and what was done about it
+- [docs/COMPARISON.md](docs/COMPARISON.md): Hired against free tools, with a measured head-to-head against plain Gemini
+- [docs/USER_TEST.md](docs/USER_TEST.md): a two-week test with ten real students, before any talk of charging
 - [docs/plan/roadmap.md](docs/plan/roadmap.md): the build plan
 
 ## Project layout

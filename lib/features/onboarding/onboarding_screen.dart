@@ -116,7 +116,14 @@ class _Slide extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Center(child: art)),
+          // On a short phone the picture shrinks so the words below it, which matter more, keep their full size.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (_, box) => Center(
+                child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: box.maxWidth, child: art)),
+              ),
+            ),
+          ),
           title,
           const SizedBox(height: HiredSpace.md),
           Text(body, style: HiredText.body.copyWith(color: c.text2)),
@@ -255,7 +262,11 @@ class _Privacy extends StatelessWidget {
         const TextSpan(text: 'Your data stays\n'),
         TextSpan(text: 'on your phone.', style: HiredText.h1Em),
       ])),
-      body: 'Nothing is uploaded except what you send for scoring. We ask for each permission only when you first need it.',
+      // The free Gemini tier lets Google use what is sent to improve its products, and people may review it.
+      // Students should hear that before they send a resume, a recording or a photo, not after.
+      body: 'Your history is saved only here. What you send for scoring goes to Google\'s Gemini AI, and on the free tier '
+          'Google may use it to improve its products and people may review it. Leave out anything you would not share. '
+          'We ask for each permission only when you first need it.',
     );
   }
 }

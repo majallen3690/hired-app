@@ -17,6 +17,9 @@ class Requirement {
   /// A verbatim line from the resume that supports the judgement, or null when there is none.
   final String? evidence;
 
+  Map<String, dynamic> toJson() =>
+      {'skill': skill, 'required': required, 'matched': matched, 'relevance': relevance, 'evidence': evidence};
+
   factory Requirement.fromJson(Map<String, dynamic> j) => Requirement(
         skill: j['skill'] as String,
         required: j['required'] as bool,
@@ -32,6 +35,8 @@ class SectionFeedback {
   final String note;
   final String? evidence;
 
+  Map<String, dynamic> toJson() => {'section': section, 'note': note, 'evidence': evidence};
+
   factory SectionFeedback.fromJson(Map<String, dynamic> j) =>
       SectionFeedback(section: j['section'] as String, note: j['note'] as String, evidence: j['evidence'] as String?);
 }
@@ -41,6 +46,8 @@ class Rubric {
   final int relevance;
   final int impact;
   final int ats;
+
+  Map<String, dynamic> toJson() => {'relevance': relevance, 'impact': impact, 'ats': ats};
 
   factory Rubric.fromJson(Map<String, dynamic> j) => Rubric(
         relevance: (j['relevance'] as num).round().clamp(0, 100),
@@ -135,6 +142,15 @@ class MatchResult {
 
   List<Requirement> get matchedSkills => requirements.where((r) => r.matched).toList();
   List<Requirement> get missingSkills => requirements.where((r) => !r.matched).toList();
+
+  /// The same shape [MatchResult.fromJson] reads, so a saved result loads back with identical scores.
+  Map<String, dynamic> toJson() => {
+        'role': role,
+        'requirements': [for (final r in requirements) r.toJson()],
+        'rubric': rubric.toJson(),
+        'sections': [for (final s in sections) s.toJson()],
+        'fixes': fixes,
+      };
 
   factory MatchResult.fromJson(Map<String, dynamic> j) => MatchResult(
         role: j['role'] as String,

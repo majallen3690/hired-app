@@ -1,0 +1,520 @@
+{
+ "raw": {
+  "match": [
+   {
+    "overall": 48,
+    "keyword": 37,
+    "semantic": 43,
+    "rubric": 67,
+    "requirements": 15,
+    "required": 12,
+    "matched": 5
+   },
+   {
+    "overall": 51,
+    "keyword": 37,
+    "semantic": 50,
+    "rubric": 67,
+    "requirements": 15,
+    "required": 12,
+    "matched": 5
+   },
+   {
+    "overall": 48,
+    "keyword": 37,
+    "semantic": 43,
+    "rubric": 67,
+    "requirements": 15,
+    "required": 12,
+    "matched": 5
+   },
+   {
+    "overall": 32,
+    "keyword": 0,
+    "semantic": 34,
+    "rubric": 67,
+    "requirements": 15,
+    "required": 12,
+    "matched": 0
+   },
+   {
+    "overall": 48,
+    "keyword": 37,
+    "semantic": 43,
+    "rubric": 67,
+    "requirements": 15,
+    "required": 12,
+    "matched": 5
+   },
+   {
+    "overall": 56,
+    "keyword": 59,
+    "semantic": 43,
+    "rubric": 67,
+    "requirements": 15,
+    "required": 12,
+    "matched": 8
+   },
+   {
+    "overall": 56,
+    "keyword": 59,
+    "semantic": 43,
+    "rubric": 67,
+    "requirements": 15,
+    "required": 12,
+    "matched": 8
+   },
+   {
+    "overall": 55,
+    "keyword": 52,
+    "semantic": 47,
+    "rubric": 67,
+    "requirements": 15,
+    "required": 12,
+    "matched": 7
+   }
+  ],
+  "legacy": [
+   {
+    "overall": 61,
+    "keyword": 59,
+    "semantic": 48,
+    "rubric": 80,
+    "requirements": 11,
+    "required": 6,
+    "matched": 5
+   },
+   {
+    "overall": 68,
+    "keyword": 67,
+    "semantic": 62,
+    "rubric": 75,
+    "requirements": 12,
+    "required": 9,
+    "matched": 7
+   },
+   {
+    "overall": 77,
+    "keyword": 74,
+    "semantic": 76,
+    "rubric": 82,
+    "requirements": 10,
+    "required": 9,
+    "matched": 7
+   },
+   {
+    "overall": 63,
+    "keyword": 67,
+    "semantic": 52,
+    "rubric": 72,
+    "requirements": 12,
+    "required": 9,
+    "matched": 7
+   },
+   {
+    "overall": 69,
+    "keyword": 67,
+    "semantic": 65,
+    "rubric": 77,
+    "requirements": 10,
+    "required": 8,
+    "matched": 6
+   },
+   {
+    "overall": 61,
+    "keyword": 60,
+    "semantic": 53,
+    "rubric": 72,
+    "requirements": 12,
+    "required": 8,
+    "matched": 6
+   },
+   {
+    "overall": 69,
+    "keyword": 72,
+    "semantic": 62,
+    "rubric": 73,
+    "requirements": 14,
+    "required": 11,
+    "matched": 9
+   },
+   {
+    "overall": 73,
+    "keyword": 76,
+    "semantic": 68,
+    "rubric": 77,
+    "requirements": 12,
+    "required": 9,
+    "matched": 8
+   }
+  ],
+  "naive1": [
+   {
+    "overall": 85
+   },
+   {
+    "overall": 75
+   },
+   {
+    "overall": 75
+   },
+   {
+    "overall": 85
+   },
+   {
+    "overall": 85
+   },
+   {
+    "overall": 85
+   },
+   {
+    "overall": 85
+   },
+   {
+    "overall": 75
+   }
+  ],
+  "naive0": [
+   {
+    "overall": 85
+   },
+   {
+    "overall": 85
+   },
+   {
+    "overall": 82
+   },
+   {
+    "overall": 75
+   },
+   {
+    "overall": 75
+   },
+   {
+    "overall": 82
+   },
+   {
+    "overall": 85
+   },
+   {
+    "overall": 78
+   }
+  ]
+ },
+ "label": "lite",
+ "model": "gemini-3.5-flash-lite",
+ "summary": {
+  "match": {
+   "overall": {
+    "n": 8,
+    "values": [
+     48,
+     51,
+     48,
+     32,
+     48,
+     56,
+     56,
+     55
+    ],
+    "min": 32,
+    "max": 56,
+    "range": 24,
+    "median": 49.5,
+    "mean": 49.3,
+    "sd": 7.8
+   },
+   "keyword": {
+    "n": 8,
+    "values": [
+     37,
+     37,
+     37,
+     0,
+     37,
+     59,
+     59,
+     52
+    ],
+    "min": 0,
+    "max": 59,
+    "range": 59,
+    "median": 37.0,
+    "mean": 39.8,
+    "sd": 18.9
+   },
+   "semantic": {
+    "n": 8,
+    "values": [
+     43,
+     50,
+     43,
+     34,
+     43,
+     43,
+     43,
+     47
+    ],
+    "min": 34,
+    "max": 50,
+    "range": 16,
+    "median": 43.0,
+    "mean": 43.3,
+    "sd": 4.6
+   },
+   "rubric": {
+    "n": 8,
+    "values": [
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67
+    ],
+    "min": 67,
+    "max": 67,
+    "range": 0,
+    "median": 67.0,
+    "mean": 67.0,
+    "sd": 0.0
+   },
+   "requirements": {
+    "n": 8,
+    "values": [
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15
+    ],
+    "min": 15,
+    "max": 15,
+    "range": 0,
+    "median": 15.0,
+    "mean": 15.0,
+    "sd": 0.0
+   },
+   "required": {
+    "n": 8,
+    "values": [
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12
+    ],
+    "min": 12,
+    "max": 12,
+    "range": 0,
+    "median": 12.0,
+    "mean": 12.0,
+    "sd": 0.0
+   },
+   "matched": {
+    "n": 8,
+    "values": [
+     5,
+     5,
+     5,
+     0,
+     5,
+     8,
+     8,
+     7
+    ],
+    "min": 0,
+    "max": 8,
+    "range": 8,
+    "median": 5.0,
+    "mean": 5.4,
+    "sd": 2.6
+   }
+  },
+  "legacy": {
+   "overall": {
+    "n": 8,
+    "values": [
+     61,
+     68,
+     77,
+     63,
+     69,
+     61,
+     69,
+     73
+    ],
+    "min": 61,
+    "max": 77,
+    "range": 16,
+    "median": 68.5,
+    "mean": 67.6,
+    "sd": 5.7
+   },
+   "keyword": {
+    "n": 8,
+    "values": [
+     59,
+     67,
+     74,
+     67,
+     67,
+     60,
+     72,
+     76
+    ],
+    "min": 59,
+    "max": 76,
+    "range": 17,
+    "median": 67.0,
+    "mean": 67.8,
+    "sd": 6.1
+   },
+   "semantic": {
+    "n": 8,
+    "values": [
+     48,
+     62,
+     76,
+     52,
+     65,
+     53,
+     62,
+     68
+    ],
+    "min": 48,
+    "max": 76,
+    "range": 28,
+    "median": 62.0,
+    "mean": 60.8,
+    "sd": 9.3
+   },
+   "rubric": {
+    "n": 8,
+    "values": [
+     80,
+     75,
+     82,
+     72,
+     77,
+     72,
+     73,
+     77
+    ],
+    "min": 72,
+    "max": 82,
+    "range": 10,
+    "median": 76.0,
+    "mean": 76.0,
+    "sd": 3.7
+   },
+   "requirements": {
+    "n": 8,
+    "values": [
+     11,
+     12,
+     10,
+     12,
+     10,
+     12,
+     14,
+     12
+    ],
+    "min": 10,
+    "max": 14,
+    "range": 4,
+    "median": 12.0,
+    "mean": 11.6,
+    "sd": 1.3
+   },
+   "required": {
+    "n": 8,
+    "values": [
+     6,
+     9,
+     9,
+     9,
+     8,
+     8,
+     11,
+     9
+    ],
+    "min": 6,
+    "max": 11,
+    "range": 5,
+    "median": 9.0,
+    "mean": 8.6,
+    "sd": 1.4
+   },
+   "matched": {
+    "n": 8,
+    "values": [
+     5,
+     7,
+     7,
+     7,
+     6,
+     6,
+     9,
+     8
+    ],
+    "min": 5,
+    "max": 9,
+    "range": 4,
+    "median": 7.0,
+    "mean": 6.9,
+    "sd": 1.2
+   }
+  },
+  "naive1": {
+   "overall": {
+    "n": 8,
+    "values": [
+     85,
+     75,
+     75,
+     85,
+     85,
+     85,
+     85,
+     75
+    ],
+    "min": 75,
+    "max": 85,
+    "range": 10,
+    "median": 85.0,
+    "mean": 81.3,
+    "sd": 5.2
+   }
+  },
+  "naive0": {
+   "overall": {
+    "n": 8,
+    "values": [
+     85,
+     85,
+     82,
+     75,
+     75,
+     82,
+     85,
+     78
+    ],
+    "min": 75,
+    "max": 85,
+    "range": 10,
+    "median": 82.0,
+    "mean": 80.9,
+    "sd": 4.3
+   }
+  }
+ }
+}

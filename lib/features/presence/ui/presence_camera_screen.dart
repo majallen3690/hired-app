@@ -267,8 +267,9 @@ class _State extends ConsumerState<PresenceCameraScreen> with WidgetsBindingObse
           ),
           const SizedBox(height: HiredSpace.sm),
           Text(
-            'Photos are kept only on this phone, and you can delete any of them. We rate things you can change in a minute, '
-            'never your face or looks.',
+            'Your saved photos are kept only on this phone, and you can delete any of them. The copy sent for analysis '
+            'is handled under Google\'s free-tier terms, which let Google use it to improve its products and let people '
+            'review it. We rate things you can change in a minute, never your face or looks.',
             style: HiredText.body.copyWith(color: c.text2),
           ),
           const SizedBox(height: HiredSpace.xl),

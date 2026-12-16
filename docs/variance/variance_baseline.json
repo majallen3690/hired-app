@@ -1,0 +1,98 @@
+{
+ "raw": {
+  "match": [
+   {
+    "overall": 58,
+    "keyword": 56,
+    "semantic": 45,
+    "rubric": 74,
+    "requirements": 10,
+    "required": 8,
+    "matched": 5
+   },
+   {
+    "overall": 77,
+    "keyword": 82,
+    "semantic": 74,
+    "rubric": 76,
+    "requirements": 12,
+    "required": 10,
+    "matched": 9
+   },
+   {
+    "overall": 56,
+    "keyword": 44,
+    "semantic": 52,
+    "rubric": 75,
+    "requirements": 10,
+    "required": 8,
+    "matched": 4
+   },
+   {
+    "overall": 61,
+    "keyword": 55,
+    "semantic": 56,
+    "rubric": 75,
+    "requirements": 12,
+    "required": 10,
+    "matched": 6
+   },
+   {
+    "overall": 58,
+    "keyword": 48,
+    "semantic": 52,
+    "rubric": 78,
+    "requirements": 12,
+    "required": 9,
+    "matched": 5
+   },
+   {
+    "overall": 58,
+    "keyword": 50,
+    "semantic": 51,
+    "rubric": 74,
+    "requirements": 11,
+    "required": 9,
+    "matched": 5
+   },
+   {
+    "overall": 56,
+    "keyword": 50,
+    "semantic": 45,
+    "rubric": 75,
+    "requirements": 11,
+    "required": 9,
+    "matched": 5
+   },
+   {
+    "overall": 53,
+    "keyword": 48,
+    "semantic": 44,
+    "rubric": 69,
+    "requirements": 12,
+    "required": 9,
+    "matched": 5
+   },
+   {
+    "overall": 57,
+    "keyword": 53,
+    "semantic": 47,
+    "rubric": 73,
+    "requirements": 11,
+    "required": 8,
+    "matched": 5
+   },
+   {
+    "overall": 60,
+    "keyword": 59,
+    "semantic": 50,
+    "rubric": 72,
+    "requirements": 10,
+    "required": 7,
+    "matched": 5
+   }
+  ]
+ },
+ "label": "baseline",
+ "textModel": "gemini-3.5-flash"
+}

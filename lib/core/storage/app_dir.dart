@@ -21,8 +21,16 @@ class AppDir {
   /// Always the real folder: settings that must survive a switch between real and demo data live here.
   static Future<Directory> real() => getApplicationDocumentsDirectory();
 
+  /// The requirement list read from each job description pasted, so reruns are scored against the same list.
+  static const jdCacheFile = 'jd_requirements.json';
+
+  /// Results already scored for an exact resume and job, so a rerun shows the same number.
+  static const matchCacheFile = 'match_results.json';
+
   /// Everything the app saves about its user. Deleting these (and only these) clears the data in [root].
   static const dataEntries = [
+    jdCacheFile,
+    matchCacheFile,
     'scores.json',
     'resume.json',
     'resume_events.json',

@@ -59,6 +59,10 @@ String _friendly(String raw) {
   if (r.contains('quota') || r.contains('429') || r.contains('rate')) {
     return 'The free AI quota is used up for now. Try again in a minute.';
   }
+  // A 503 or "overloaded" is Google's servers being busy, not the user's connection: waiting is the fix.
+  if (r.contains('overloaded') || r.contains('503')) {
+    return 'Google\'s AI is busy right now. Try again in a minute.';
+  }
   if (r.contains('api has not been used') || r.contains('not enabled') || r.contains('permission')) {
     return 'Firebase AI Logic is not switched on for this project yet.';
   }

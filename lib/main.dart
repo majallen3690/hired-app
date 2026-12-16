@@ -15,6 +15,7 @@ import 'core/storage/app_prefs.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'dev/demo_forge.dart';
+import 'dev/variance_probe.dart';
 import 'features/auth/auth_service.dart';
 import 'features/interview/interview_prefill.dart';
 import 'features/tracker/data/application_store.dart';
@@ -34,6 +35,7 @@ Future<void> main() async {
   unawaited(firebaseReady.then((_) => session.verify()));
   unawaited(ReminderService.instance.init());
   if (forgeDemo) unawaited(runDemoForge());
+  if (varianceProbe) unawaited(runVarianceProbe());
   runApp(const AppRoot());
 }
 

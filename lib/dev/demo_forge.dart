@@ -68,7 +68,7 @@ Future<void> runDemoForge() async {
     for (final v in ['v1', 'v2', 'v3']) {
       if (matches.containsKey(v)) continue;
       _log('matching resume $v to the payments job');
-      final r = await _patient('match $v', () => const ResumeAi().match(resumes[v] as Map<String, dynamic>, jds['razorpay']!));
+      final r = await _patient('match $v', () => const ResumeAi().match(resumes[v] as Map<String, dynamic>, jds['razorpay']!, reuse: false));
       matches[v] = {
         'role': r.role,
         'overall': r.overall,
