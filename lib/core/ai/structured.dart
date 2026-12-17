@@ -51,6 +51,7 @@ Future<T> generateStructured<T>({
       throw AiException(_friendly(e.message));
     }
   }
+  debugPrint('Gemini answer rejected twice ($model): $lastError');
   throw AiException('The AI returned an unreadable answer twice. Try again.');
 }
 

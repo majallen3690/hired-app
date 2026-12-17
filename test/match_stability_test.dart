@@ -252,4 +252,38 @@ void main() {
       expect(r.role, 'SDE');
     });
   });
+
+  group('sentence-like requirements', () {
+    JdRequirements reqs(List<String> skills) =>
+        JdRequirements(role: 'r', items: [for (final s in skills) JdRequirement(skill: s, required: true)]);
+
+    test('short skill names pass', () {
+      expect(sentenceLike(reqs(['Java', 'Spring Boot', 'PostgreSQL', 'Kafka', 'Docker on AWS'])), isFalse);
+    });
+
+    test('a list made of JD sentences is rejected', () {
+      expect(
+        sentenceLike(reqs([
+          'Design and build RESTful microservices in Java and Spring Boot',
+          'Model data in PostgreSQL and optimise slow queries',
+          'Integrate with message queues such as Kafka for event-driven workflows',
+          'Kafka',
+        ])),
+        isTrue,
+      );
+    });
+
+    test('one longer item among short ones is fine', () {
+      expect(sentenceLike(reqs(['Java', 'SQL', 'Git', 'Good communication and a willingness to learn quickly'])), isFalse);
+    });
+  });
+
+  test('gradeAgainst accepts a skill echoed back with its (required) marker', () {
+    final out = gradeAgainst(
+      [const JdRequirement(skill: 'Java', required: true)],
+      [{'skill': 'Java (required)', 'matched': true, 'level': 'strong', 'evidence': null}],
+    );
+    expect(out.single.skill, 'Java');
+    expect(out.single.required, isTrue);
+  });
 }

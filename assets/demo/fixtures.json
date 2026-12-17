@@ -5,30 +5,30 @@
  "resumeMatches": {
   "v1": {
    "role": "Software Development Engineer I (Payments Platform)",
-   "overall": 49,
-   "keyword": 44,
-   "semantic": 42,
-   "rubric": 62,
-   "requirements": 10,
+   "overall": 39,
+   "keyword": 29,
+   "semantic": 34,
+   "rubric": 58,
+   "requirements": 15,
    "matched": 4
-  },
-  "v3": {
-   "role": "Software Development Engineer I (Payments Platform)",
-   "overall": 79,
-   "keyword": 76,
-   "semantic": 75,
-   "rubric": 88,
-   "requirements": 10,
-   "matched": 7
   },
   "v2": {
    "role": "Software Development Engineer I (Payments Platform)",
-   "overall": 63,
-   "keyword": 56,
-   "semantic": 59,
-   "rubric": 77,
-   "requirements": 10,
+   "overall": 48,
+   "keyword": 36,
+   "semantic": 43,
+   "rubric": 67,
+   "requirements": 15,
    "matched": 5
+  },
+  "v3": {
+   "role": "Software Development Engineer I (Payments Platform)",
+   "overall": 65,
+   "keyword": 54,
+   "semantic": 53,
+   "rubric": 92,
+   "requirements": 15,
+   "matched": 8
   }
  },
  "sessions": {

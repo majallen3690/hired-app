@@ -74,12 +74,28 @@ new pipeline has not yet been measured on `flash`.
   need a server, which the app deliberately does not have.
 - **The new scores sit lower than the old ones** for the same resume (median about 50 to 60 against 58 to 68): more
   requirements and an anchored rubric. Neither is "correct"; there is no ground truth. The demo's stored resume
-  scores (49, 63, 79) came from the old pipeline and should be regenerated with the forge once the `flash` quota
-  allows.
+  scores were regenerated on `flash` with the new pipeline: 39, 48, 65 (old pipeline: 49, 63, 79).
 - **The collapse guard has not been seen to fire live**; no collapse happened in the eight guarded runs. It is
   covered by unit tests.
 - **Interview and intro scores were not re-measured.** They already use 1 to 5 levels per answer with quotes; the
   probe has `interview` and `intro` checks ready for a day with `flash` quota.
+
+## Two bugs the first `flash` run found
+
+Regenerating the demo on `flash` (it had only been measured on `flash-lite`) gave 39, 36 and 44, with zero matched
+skills on the strongest resume. Two causes:
+
+1. **The requirement list was whole duty sentences.** `flash` returned twelve lines such as "Design and build RESTful
+   microservices in Java and Spring Boot", none marked required. No resume states a whole duty, so almost nothing
+   matched. The prompt now asks for 1 to 4 word skill names, splits lines that name several skills, and treats items
+   under a requirements heading as required. A list where most items run past six words is rejected and retried
+   (`sentenceLike`, tested).
+2. **Required items could never be graded.** The grading prompt marks them "Java (required)" and the model copied the
+   marker back, so the grade did not match "Java" and the call failed twice. This never showed before because the old
+   lists had no required items. The matcher now ignores the marker (tested).
+
+After both fixes the list was 15 short skills (13 required) and the demo scored 39, 48, 65 with 4, 5 and 8 matched.
+The `flash` variance run for the new pipeline was not done: the day's quota ran low during these fixes.
 
 ## The free quota
 

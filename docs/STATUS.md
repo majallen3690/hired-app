@@ -168,7 +168,7 @@ Second polish round (verified on the emulator unless noted):
 - Settings screen (profile, appearance with persisted theme, delete my data, version tap x7 unlocks the demo section)
 - Storage root (`AppDir`) lets demo data live in its own folder; a switch restarts every provider; Home and Settings carry a "Demo data" tag
 - Seeder, WAV amplitude analysis, authored script, generated recordings, forge harness; sample-JD chips on the resume screen in demo mode
-- Fixtures come from running the real pipelines (`assets/demo/fixtures.json`): resume matches 49, 63, 79; sessions 47, 85, 96; two intros
+- Fixtures come from running the real pipelines (`assets/demo/fixtures.json`): resume matches 39, 48, 65 (new two-stage pipeline on flash, 15 requirements); sessions 47, 85, 96; two intros
 - Verified on the emulator: seven taps unlock, switch on gives Home 77 (3 of 4), Progress climb "62 in 3 weeks", Tracker with 8 applications and a Swiggy follow-up nudge
 - Resume v2 was reworded (Docker, Spring Boot, JUnit added) because its first scores (45, 43) fell below v1; scores themselves are never edited
 - Demo scores were made more realistic by changing only the authored inputs (`tool/demo/script.json`: answers with fillers, hesitations, a long pause and less detail) and re-running the real pipelines, never by editing a score. Interview now climbs 47, 74, 86; Speaking reads 90; readiness 72 ("3 of 4"). The streak still shows "No streak yet" because the newest activity is 2 days old and a streak is only counted from real consecutive days.

@@ -104,9 +104,11 @@ class ResumeAi {
   Future<JdRequirements> requirements(String jd, {String model = AiConfig.textModel}) {
     return generateStructured<JdRequirements>(
       model: model,
-      system: 'List every distinct skill or requirement this job description asks for, 8 to 16 items. Use the '
-          'wording of the job description, one skill per item, no duplicates. required is true only when the text '
-          'says it is required or a must; preferred, nice-to-have or bonus items are false. role is the job title.',
+      system: 'List every distinct skill this job description asks for, 8 to 16 items. Each item is a short skill '
+          'name of 1 to 4 words in the wording of the job description, such as "Spring Boot", "PostgreSQL" or "CI/CD", '
+          'never a whole duty sentence; split a line naming several skills into one item each. No duplicates. '
+          'required is true for items under requirements, qualifications or must-have; preferred, nice-to-have, '
+          'bonus or plus items are false. role is the job title.',
       parts: [TextPart('JOB DESCRIPTION:\n$jd')],
       schema: Schema.object(properties: {
         'role': _str(),
@@ -115,6 +117,7 @@ class ResumeAi {
       parse: (j) {
         final r = JdRequirements.fromJson(j);
         if (r.items.length < 3) throw const FormatException('too few requirements');
+        if (sentenceLike(r)) throw const FormatException('requirements were sentences, not skills');
         return r;
       },
       temperature: 0,

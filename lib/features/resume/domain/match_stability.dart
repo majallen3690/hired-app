@@ -61,6 +61,15 @@ class JdRequirements {
   Map<String, dynamic> toJson() => {'role': role, 'items': [for (final i in items) i.toJson()]};
 }
 
+/// True when the list reads like copied JD sentences rather than skills. On flash the list came back as 12 whole
+/// duties ("Design and build RESTful microservices in Java and Spring Boot"); nothing in a resume states a whole duty,
+/// so almost every item graded unmatched and the demo resumes scored 36 to 44. A malformed list, retried.
+bool sentenceLike(JdRequirements r) {
+  const maxWords = 6;
+  final long = r.items.where((i) => i.skill.split(RegExp(r'\s+')).length > maxWords).length;
+  return long * 2 > r.items.length;
+}
+
 /// True when most of the matches the model claimed lost their evidence to the verbatim check. A run on the probe
 /// scored 32 with every match gone, between runs of 48 to 51: the model had written its evidence lines in its own
 /// words. That is a malformed answer to retry, not a fact about the resume. One or two lost lines are normal.
@@ -73,11 +82,13 @@ bool evidenceCollapsed(List<Requirement> claimed, List<Requirement> verified) {
 /// The model's grades, matched back to the asked list by skill name. The asked list decides the order, the count and
 /// which items are required; a skipped item is an error, so the list a score is measured against can never shrink.
 List<Requirement> gradeAgainst(List<JdRequirement> asked, List<Map<String, dynamic>> graded) {
-  final byName = {for (final g in graded) _norm('${g['skill']}'): g};
+  // The prompt marks required items "Skill (required)" and the model often copies the marker back.
+  String key(String s) => _norm(s).replaceAll(RegExp(r'\s*\(required\)$'), '');
+  final byName = {for (final g in graded) key('${g['skill']}'): g};
   return [
     for (final a in asked)
       () {
-        final g = byName[_norm(a.skill)];
+        final g = byName[key(a.skill)];
         if (g == null) throw FormatException('no grade for ${a.skill}');
         return Requirement(
           skill: a.skill,
