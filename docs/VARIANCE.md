@@ -101,4 +101,6 @@ The `flash` variance run for the new pipeline was not done: the day's quota ran 
 
 About a dozen `gemini-3.5-flash` match calls (plus retries) used up the project's daily free quota on the day of
 measurement. The quota is per project, not per user, so on the free tier a handful of students using the app on the
-same day can run it out for everyone. This matters more for a launch than the variance does.
+same day can run it out for everyone. The error on 2026-12-18 named the limit: 20 `generate_content` requests per
+day on the free tier for `flash`. A resume match is two requests (requirements once per job, then grading) and a
+retry is another, so one project gets roughly 8 to 10 matches a day on `flash`. This matters more for a launch than the variance does.
