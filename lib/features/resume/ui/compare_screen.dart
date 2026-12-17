@@ -172,6 +172,8 @@ class _ResultCard extends ConsumerWidget {
             Text('${r.overall}', style: HiredText.num(44).copyWith(color: c.band(r.overall))),
             Text('%  match', style: HiredText.small.copyWith(color: c.text3)),
           ]),
+          if (r.scoredBy != null)
+            Text('Scored by the backup AI, not directly comparable', style: HiredText.small.copyWith(color: c.text3)),
           const SizedBox(height: HiredSpace.sm),
           _bar(c, 'Keywords', r.keywordScore),
           _bar(c, 'Meaning', r.semanticScore),

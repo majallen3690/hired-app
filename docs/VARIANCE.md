@@ -103,4 +103,10 @@ About a dozen `gemini-3.5-flash` match calls (plus retries) used up the project'
 measurement. The quota is per project, not per user, so on the free tier a handful of students using the app on the
 same day can run it out for everyone. The error on 2026-12-18 named the limit: 20 `generate_content` requests per
 day on the free tier for `flash`. A resume match is two requests (requirements once per job, then grading) and a
-retry is another, so one project gets roughly 8 to 10 matches a day on `flash`. This matters more for a launch than the variance does.
+retry is another, so one project gets roughly 8 to 10 matches a day on `flash`.
+
+**Fallback.** When `flash` answers with a quota or busy error, every call that uses it retries once on `flash-lite`,
+which has its own quota. A resume match graded that way is labelled on the result screen and on compare cards
+("Scored by the backup AI"), because the two models score differently: on 2026-12-18 the strongest demo resume
+scored 65 on `flash` and 68 on `flash-lite` through the fallback. The demo forge and the variance probe turn the
+fallback off, so a measurement never mixes models. This matters more for a launch than the variance does.

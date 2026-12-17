@@ -151,7 +151,7 @@ Future<void> runVarianceProbe() async {
 
     // Its own cache, so a probe on another model never changes the list the app itself uses.
     final cache = JdRequirementCache.file(File('${dir.path}/probe_jd_cache_$_label.json'));
-    await repeat('match', () async => _matchRow(await const ResumeAi().match(resume, jd, model: _model, cache: cache, reuse: false)));
+    await repeat('match', () async => _matchRow(await const ResumeAi().match(resume, jd, model: _model, cache: cache, reuse: false, fallback: false)));
     await repeat('legacy', () async => _matchRow(await _legacyMatch(resume, jd)));
     await repeat('naive1', () async => {'overall': await _naiveScore(resume, jd, 1)});
     await repeat('naive0', () async => {'overall': await _naiveScore(resume, jd, 0)});

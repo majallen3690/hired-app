@@ -53,6 +53,15 @@ class ResultScreen extends ConsumerWidget {
             ),
           ),
           Center(child: Text('match', style: HiredText.italic.copyWith(color: c.text3))),
+          if (m.scoredBy != null) ...[
+            const SizedBox(height: HiredSpace.md),
+            Text(
+              'Scored by the backup AI (${m.scoredBy}): the usual one was busy or out of today\'s free quota. '
+              'Backup scores can differ by several points, so compare like with like.',
+              textAlign: TextAlign.center,
+              style: HiredText.small.copyWith(color: c.text3),
+            ),
+          ],
           const SizedBox(height: HiredSpace.xxl),
           Glass(
             child: Column(children: [

@@ -101,9 +101,10 @@ class ResumeAi {
 
   /// What a job asks for, read from the job description alone. Cached per job (see [jdCache]), so every resume and
   /// every rerun is measured against the same list.
-  Future<JdRequirements> requirements(String jd, {String model = AiConfig.textModel}) {
+  Future<JdRequirements> requirements(String jd, {String model = AiConfig.textModel, bool fallback = true}) {
     return generateStructured<JdRequirements>(
       model: model,
+      allowFallback: fallback,
       system: 'List every distinct skill this job description asks for, 8 to 16 items. Each item is a short skill '
           'name of 1 to 4 words in the wording of the job description, such as "Spring Boot", "PostgreSQL" or "CI/CD", '
           'never a whole duty sentence; split a line naming several skills into one item each. No duplicates. '
@@ -133,13 +134,41 @@ class ResumeAi {
     String model = AiConfig.textModel,
     JdRequirementCache? cache,
     bool reuse = true,
+    bool fallback = true,
   }) {
-    Future<MatchResult> grade() => _grade(resume, jd, model, cache ?? jdCache);
+    Future<MatchResult> grade() => _grade(resume, jd, model, cache ?? jdCache, fallback);
     return reuse ? matchCache.get(resume, jd, model, grade) : grade();
   }
 
-  Future<MatchResult> _grade(Map<String, dynamic> resume, String jd, String model, JdRequirementCache cache) async {
-    final asked = await cache.get(jd, () => requirements(jd, model: model));
+  Future<MatchResult> _grade(
+    Map<String, dynamic> resume,
+    String jd,
+    String model,
+    JdRequirementCache cache,
+    bool fallback,
+  ) async {
+    final asked = await cache.get(jd, () => requirements(jd, model: model, fallback: fallback));
+    var used = model;
+    final r = await _gradeCall(resume, jd, model, asked, fallback, (m) => used = m);
+    if (used == model) return r;
+    return MatchResult(
+      role: r.role,
+      requirements: r.requirements,
+      rubric: r.rubric,
+      sections: r.sections,
+      fixes: r.fixes,
+      scoredBy: used,
+    );
+  }
+
+  Future<MatchResult> _gradeCall(
+    Map<String, dynamic> resume,
+    String jd,
+    String model,
+    JdRequirements asked,
+    bool fallback,
+    void Function(String) onModel,
+  ) {
     final list = [for (final a in asked.items) '- ${a.skill}${a.required ? ' (required)' : ''}'].join('\n');
     return generateStructured<MatchResult>(
       model: model,
@@ -198,6 +227,8 @@ class ResumeAi {
         return r;
       },
       temperature: 0,
+      allowFallback: fallback,
+      onModel: onModel,
     );
   }
 

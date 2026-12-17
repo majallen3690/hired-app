@@ -65,6 +65,7 @@ class MatchResult {
     required this.rubric,
     required this.sections,
     required this.fixes,
+    this.scoredBy,
   });
 
   final String role;
@@ -72,6 +73,10 @@ class MatchResult {
   final Rubric rubric;
   final List<SectionFeedback> sections;
   final List<String> fixes;
+
+  /// The model that graded this, set only when it was not the usual one (busy, or the daily quota ran out). Scores from the
+  /// fallback model are not comparable with the usual model's, so the result screen says so.
+  final String? scoredBy;
 
   static const keywordWeight = 0.35;
   static const semanticWeight = 0.35;
@@ -134,6 +139,7 @@ class MatchResult {
       rubric: rubric,
       sections: [for (final s in sections) SectionFeedback(section: s.section, note: s.note, evidence: check(s.evidence))],
       fixes: fixes,
+      scoredBy: scoredBy,
     );
   }
 
@@ -150,6 +156,7 @@ class MatchResult {
         'rubric': rubric.toJson(),
         'sections': [for (final s in sections) s.toJson()],
         'fixes': fixes,
+        if (scoredBy != null) 'scoredBy': scoredBy,
       };
 
   factory MatchResult.fromJson(Map<String, dynamic> j) => MatchResult(
@@ -158,6 +165,7 @@ class MatchResult {
         rubric: Rubric.fromJson(j['rubric'] as Map<String, dynamic>),
         sections: [for (final s in j['sections'] as List) SectionFeedback.fromJson(s as Map<String, dynamic>)],
         fixes: [for (final f in j['fixes'] as List) f as String],
+        scoredBy: j['scoredBy'] as String?,
       );
 }
 

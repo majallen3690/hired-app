@@ -182,9 +182,11 @@ Second polish round (verified on the emulator unless noted):
   job return the saved result. One fresh grading now moves within about 10 points (std. dev. 3.9 against 5.7 for the
   old pipeline on the same model and day); a rerun in the app shows the same number.
 - Not done: the per-call target of 3 points (borderline compound skills still flip); the new pipeline on `flash`
-  (its daily free quota ran out during measurement, so it was measured on `flash-lite`); re-forging the demo's
-  resume scores, which came from the old pipeline; re-measuring interview and intro scores.
-- The daily free `flash` quota ran out after about a dozen match calls. It is shared by every user of the project.
+  (its daily free quota ran out during measurement, so it was measured on `flash-lite`); re-measuring interview
+  and intro scores. The demo's resume scores were re-forged on `flash`: 39, 48, 65.
+- The free tier allows 20 `flash` requests a day per project, shared by every user. When `flash` is out of quota or
+  busy, calls retry once on `flash-lite`; a resume score from the backup is labelled on the result and compare
+  screens (`test/quota_fallback_test.dart`; checked live on the emulator with the quota used up).
 - Privacy text now says what the free Gemini tier allows (Google may use what is sent to improve its products, and
   people may review it): onboarding privacy slide and the photo consent sheet. The privacy slide was also made to fit
   a 360x640 phone (widget test).
