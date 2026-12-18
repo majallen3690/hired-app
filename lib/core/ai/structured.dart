@@ -25,22 +25,38 @@ Future<T> generateStructured<T>({
   bool allowFallback = true,
   void Function(String model)? onModel,
 }) async {
-  await firebaseReady;
-  final m = FirebaseAI.googleAI().generativeModel(
-    model: model,
-    systemInstruction: Content.system(system),
-    generationConfig: GenerationConfig(
-      responseMimeType: 'application/json',
-      responseSchema: schema,
-      temperature: temperature,
-    ),
-  );
+  // Every caller catches only AiException, so anything else would leave its screen spinning for ever.
+  try {
+    await firebaseReady;
+  } catch (e) {
+    debugPrint('Firebase did not start: $e');
+    throw AiException('The AI could not start. Check your internet and restart the app.');
+  }
+  final GenerativeModel m;
+  try {
+    m = FirebaseAI.googleAI().generativeModel(
+      model: model,
+      systemInstruction: Content.system(system),
+      generationConfig: GenerationConfig(
+        responseMimeType: 'application/json',
+        responseSchema: schema,
+        temperature: temperature,
+      ),
+    );
+  } catch (e) {
+    debugPrint('Gemini model could not be created ($model): $e');
+    throw AiException('The AI could not start. Check your internet and restart the app.');
+  }
 
   Object? lastError;
   for (var attempt = 0; attempt < 2; attempt++) {
     try {
-      final extra = attempt == 0 ? <Part>[] : <Part>[TextPart('Previous output was invalid ($lastError). Return valid JSON.')];
-      final res = await m.generateContent([Content.multi([...parts, ...extra])]);
+      final extra = attempt == 0
+          ? <Part>[]
+          : <Part>[TextPart('Previous output was invalid ($lastError). Return valid JSON.')];
+      final res = await m.generateContent([
+        Content.multi([...parts, ...extra]),
+      ]);
       final text = res.text;
       if (text == null || text.isEmpty) throw const FormatException('empty response');
       final out = parse(jsonDecode(text) as Map<String, dynamic>);
@@ -66,6 +82,12 @@ Future<T> generateStructured<T>({
         allowFallback: false,
         onModel: onModel,
       );
+    } on AiException {
+      rethrow;
+    } catch (e) {
+      // A dropped connection or platform error that is not a FirebaseAIException.
+      debugPrint('Gemini request failed unexpectedly ($model): $e');
+      throw AiException(_friendly('$e'));
     }
   }
   debugPrint('Gemini answer rejected twice ($model): $lastError');
@@ -82,6 +104,9 @@ String? quotaFallback(String model, String raw) {
   final r = raw.toLowerCase();
   return model == AiConfig.textModel && (_isQuota(r) || _isBusy(r)) ? AiConfig.fastModel : null;
 }
+
+/// The model to record as scoredBy: null when [used] is the usual text model, else the backup that answered.
+String? backupModel(String used) => used == AiConfig.textModel ? null : used;
 
 String _friendly(String raw) {
   final r = raw.toLowerCase();
