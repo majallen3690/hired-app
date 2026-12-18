@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../boot.dart';
 import '../config/ai_config.dart';
+import 'answer_store.dart';
 
 /// Structured Gemini call: JSON mime type + response schema, validated by [parse], one retry on failure.
 /// Never parses free text. A thrown [AiException] carries a message that is safe to show the user.
@@ -48,6 +49,25 @@ Future<T> generateStructured<T>({
     throw AiException('The AI could not start. Check your internet and restart the app.');
   }
 
+  // The same request already answered: show that answer again instead of asking for a slightly different one.
+  final store = aiAnswers;
+  final key = store == null
+      ? null
+      : requestKey(model: model, system: system, parts: parts, schema: schema, temperature: temperature);
+  if (store != null && key != null) {
+    final hit = await store.read(key);
+    if (hit != null) {
+      try {
+        final out = parse(jsonDecode(hit) as Map<String, dynamic>);
+        onModel?.call(model);
+        return out;
+      } catch (e) {
+        debugPrint('Dropping a stored answer that no longer parses: $e');
+        await store.forget(key);
+      }
+    }
+  }
+
   Object? lastError;
   for (var attempt = 0; attempt < 2; attempt++) {
     try {
@@ -60,6 +80,7 @@ Future<T> generateStructured<T>({
       final text = res.text;
       if (text == null || text.isEmpty) throw const FormatException('empty response');
       final out = parse(jsonDecode(text) as Map<String, dynamic>);
+      if (store != null && key != null) await store.write(key, text);
       onModel?.call(model);
       return out;
     } on FormatException catch (e) {

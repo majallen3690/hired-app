@@ -27,10 +27,14 @@ class AppDir {
   /// Results already scored for an exact resume and job, so a rerun shows the same number.
   static const matchCacheFile = 'match_results.json';
 
+  /// Gemini answers for exact requests, so a second look at the same input shows the same score.
+  static const aiAnswersFile = 'ai_answers.json';
+
   /// Everything the app saves about its user. Deleting these (and only these) clears the data in [root].
   static const dataEntries = [
     jdCacheFile,
     matchCacheFile,
+    aiAnswersFile,
     'scores.json',
     'resume.json',
     'resume_events.json',

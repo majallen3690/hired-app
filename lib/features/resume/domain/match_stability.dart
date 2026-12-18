@@ -100,3 +100,63 @@ List<Requirement> gradeAgainst(List<JdRequirement> asked, List<Map<String, dynam
       }(),
   ];
 }
+
+// Common resume spellings of the same skill. The model saw "OOP" and "Git" in one run and missed them in the next,
+// so whether a named skill counts is decided here, the same way every time.
+const _aliases = <String, List<String>>{
+  'object oriented design': ['oop', 'ooad', 'oops', 'object oriented'],
+  'object oriented programming': ['oop', 'oops', 'object oriented'],
+  'oop': ['object oriented', 'oops'],
+  'data structures': ['dsa'],
+  'algorithms': ['dsa'],
+  'version control': ['git', 'github', 'gitlab'],
+  'git': ['github', 'gitlab'],
+  'rest apis': ['rest', 'restful', 'rest api'],
+  'rest api': ['rest', 'restful', 'rest apis'],
+  'javascript': ['js'],
+  'typescript': ['ts'],
+  'machine learning': ['ml'],
+  'continuous integration': ['ci/cd', 'ci cd'],
+  'ci/cd': ['ci cd', 'github actions', 'jenkins'],
+  'node.js': ['nodejs', 'node'],
+  'postgresql': ['postgres'],
+};
+
+String _words(String s) => ' ${s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9+#/.]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim()} ';
+
+/// The resume line that names [skill] (or a common spelling of it) as a whole word, or null.
+String? literalEvidence(String skill, String resumeText) {
+  final base = _words(skill.replaceAll(RegExp(r'\s*\(required\)\s*$'), '')).trim();
+  final names = {base, ...?_aliases[base]};
+  for (final line in resumeText.split('\n')) {
+    final w = _words(line);
+    for (final n in names) {
+      if (n.isNotEmpty && w.contains(' $n ')) return line.trim();
+    }
+  }
+  return null;
+}
+
+/// [r] with every requirement the resume literally names counted as matched, whatever the model said.
+MatchResult withLiteralMatches(MatchResult r, String resumeText) => MatchResult(
+      role: r.role,
+      requirements: [
+        for (final q in r.requirements)
+          () {
+            if (q.matched) return q;
+            final ev = literalEvidence(q.skill, resumeText);
+            if (ev == null) return q;
+            return Requirement(
+              skill: q.skill,
+              required: q.required,
+              matched: true,
+              relevance: q.relevance < relevanceOf('partial') ? relevanceOf('partial') : q.relevance,
+              evidence: ev,
+            );
+          }(),
+      ],
+      rubric: r.rubric,
+      sections: r.sections,
+      fixes: r.fixes,
+      scoredBy: r.scoredBy,
+    );

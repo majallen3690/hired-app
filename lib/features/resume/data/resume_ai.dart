@@ -219,7 +219,8 @@ class ResumeAi {
           sections: [for (final s in j['sections'] as List) SectionFeedback.fromJson(s as Map<String, dynamic>)],
           fixes: [for (final f in j['fixes'] as List) f as String],
         );
-        final r = claimed.withVerifiedEvidence(_resumeText(resume));
+        final text = _resumeText(resume);
+        final r = withLiteralMatches(claimed.withVerifiedEvidence(text), text);
         if (r.requirements.isEmpty) throw const FormatException('no requirements');
         if (evidenceCollapsed(claimed.requirements, r.requirements)) {
           throw const FormatException('evidence lines were not copied verbatim from the resume');

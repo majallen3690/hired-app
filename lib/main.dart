@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'core/ai/answer_store.dart';
 import 'core/app_epoch.dart';
 import 'core/boot.dart';
 import 'core/motion/motion.dart';
@@ -34,6 +36,10 @@ Future<void> main() async {
   firebaseReady = Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform).then((_) {});
   unawaited(firebaseReady.then((_) => session.verify()));
   unawaited(ReminderService.instance.init());
+  // The forge and the probe measure fresh answers, so they never read stored ones.
+  if (!forgeDemo && !varianceProbe) {
+    aiAnswers = AiAnswerStore(locate: () async => File('${(await AppDir.root()).path}/${AppDir.aiAnswersFile}'));
+  }
   if (forgeDemo) unawaited(runDemoForge());
   if (varianceProbe) unawaited(runVarianceProbe());
   runApp(const AppRoot());
