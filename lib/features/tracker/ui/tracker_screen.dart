@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/controls.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/glass.dart';
 import '../data/application_store.dart';
 import '../domain/application_models.dart';
@@ -106,7 +107,16 @@ class _State extends ConsumerState<TrackerScreen> {
         Expanded(
           child: listView
               ? (shown.isEmpty
-                  ? Center(child: Text('Nothing in ${_filter!.label} yet.', style: HiredText.body.copyWith(color: c.text3)))
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(horizontal: HiredSpace.screen),
+                      child: EmptyState(
+                        icon: Icons.filter_alt_off_rounded,
+                        title: 'Nothing in ${_filter!.label} yet',
+                        message: 'Move an application here from its detail screen, or drag it on the board.',
+                        actionLabel: 'Show all applications',
+                        onAction: () => setState(() => _filter = null),
+                      ),
+                    )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(HiredSpace.screen, 0, HiredSpace.screen, 120),
                       itemCount: shown.length,

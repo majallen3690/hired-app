@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -115,11 +118,17 @@ class _State extends ConsumerState<ApplicationDetailScreen> {
       body: Aurora(
         child: SafeArea(
           child: a == null
-              ? Center(
-                  child: loaded
-                      ? Text('This application was not found.', style: HiredText.body.copyWith(color: c.text2))
-                      : const DelayedSpinner(),
-                )
+              ? (loaded
+                  ? Center(
+                      child: EmptyState(
+                        icon: Icons.search_off_rounded,
+                        title: 'Application not found',
+                        message: 'It may have been removed. Your other applications are still on the tracker.',
+                        actionLabel: 'Back to tracker',
+                        onAction: () => context.go('/tracker'),
+                      ),
+                    )
+                  : const Padding(padding: EdgeInsets.all(HiredSpace.screen), child: SkeletonCards(count: 3)))
               : _body(c, a),
         ),
       ),

@@ -62,3 +62,6 @@ SubScore? weakestSubScore(SubScores s) {
   }
   return lowest >= readyThreshold ? null : weakest;
 }
+
+/// The share of readiness an area carries, 0 to 1. Used to show how much each area moves the total.
+double readinessWeight(SubScore s) => _weights[s]!;

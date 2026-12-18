@@ -87,7 +87,7 @@ class _State extends ConsumerState<InterviewReportScreen> {
       padding: const EdgeInsets.fromLTRB(HiredSpace.screen, HiredSpace.sm, HiredSpace.screen, HiredSpace.xxl),
       children: [
         Row(children: [
-          IconButton(icon: Icon(Icons.close_rounded, color: c.text2), onPressed: () => context.go('/home')),
+          IconButton(icon: Icon(Icons.close_rounded, color: c.text2), tooltip: 'Close', onPressed: () => context.go('/home')),
           Expanded(
             child: Text('${r.config.round.name[0].toUpperCase()}${r.config.round.name.substring(1)} round · ${r.config.title}',
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: HiredText.small.copyWith(color: c.text2)),
