@@ -4,7 +4,7 @@ class AiConfig {
   const AiConfig._();
 
   /// Parsing, matching, grading, interview evaluation.
-  static const textModel = 'gemini-3.5-flash';
+  static const textModel = 'gemini-3.8-flash';
 
   /// Quick scoring: rewrites, intro, tracker autofill.
   static const fastModel = 'gemini-3.5-flash-lite';
