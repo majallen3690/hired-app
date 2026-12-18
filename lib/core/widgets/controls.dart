@@ -79,7 +79,12 @@ class TextAction extends StatelessWidget {
         enabled: onPressed != null,
         scale: 0.96,
         child: TextButton(
-          onPressed: onPressed,
+          onPressed: onPressed == null
+              ? null
+              : () {
+                  Haptics.select();
+                  onPressed!();
+                },
           style: TextButton.styleFrom(foregroundColor: context.hc.text2),
           child: Text(label, style: HiredText.body.copyWith(fontWeight: FontWeight.w500)),
         ),
@@ -102,7 +107,7 @@ class IconAction extends StatelessWidget {
           tooltip: label,
           icon: Icon(icon, color: context.hc.text2),
           style: IconButton.styleFrom(
-            minimumSize: const Size(44, 44),
+            minimumSize: const Size(48, 48),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HiredRadii.chip)),
           ),
         ),

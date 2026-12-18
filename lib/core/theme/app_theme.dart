@@ -60,6 +60,14 @@ ThemeData buildHiredTheme(Brightness brightness) {
       TargetPlatform.android: CupertinoPageTransitionsBuilder(),
       TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
     }),
+    // 48dp touch targets everywhere, including bare IconButtons that do not go through IconAction.
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(minimumSize: const Size(48, 48))),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: const Size(48, 48))),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(color: p.ink3, borderRadius: BorderRadius.circular(HiredRadii.tag + 2)),
+      textStyle: HiredText.small.copyWith(color: p.text),
+    ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: p.ink2,
       modalBackgroundColor: p.ink2,

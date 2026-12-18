@@ -187,7 +187,7 @@ class _State extends ConsumerState<ResumeEditScreen> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(HiredSpace.screen, HiredSpace.md, HiredSpace.screen, 120),
         children: [
-          Row(children: [IconButton(onPressed: () => context.pop(), icon: Icon(Icons.arrow_back_rounded, color: c.text))]),
+          Row(children: [IconButton(onPressed: () => context.pop(), tooltip: 'Back', icon: Icon(Icons.arrow_back_rounded, color: c.text))]),
           Text.rich(TextSpan(style: HiredText.h1.copyWith(color: c.text), children: [
             const TextSpan(text: 'What we '),
             TextSpan(text: 'read', style: HiredText.h1Em),

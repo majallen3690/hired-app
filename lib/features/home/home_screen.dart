@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/scoring/readiness.dart';
+import '../../core/scoring/readiness_breakdown.dart';
 import '../../core/storage/app_dir.dart';
 import '../../core/storage/app_prefs.dart';
 import '../resume/resume_flow.dart';
@@ -12,6 +13,7 @@ import '../../core/widgets/controls.dart';
 import '../../core/widgets/score_widgets.dart';
 import '../../core/widgets/tick_dial.dart';
 import 'scores_provider.dart';
+import 'widgets/readiness_breakdown_card.dart';
 import '../../core/motion/motion.dart';
 
 class _Action {
@@ -57,7 +59,9 @@ class HomeScreen extends ConsumerWidget {
     final c = context.hc;
     final measured = ref.watch(latestScoresProvider);
     final scores = measured.isEmpty ? null : measured.toScores();
-    final weakest = scores == null ? null : weakestSubScore(scores);
+    final parts = readinessBreakdown({for (final k in SubScore.values) k: measured[k]});
+    // Weighted: the area that moves the total most when brought to the ready line, not simply the lowest number.
+    final weakest = scores == null ? null : biggestLift(parts);
 
     // A new install has no scores yet, so the honest first step is the resume.
     final next = scores == null ? SubScore.resume : weakest;
@@ -94,6 +98,10 @@ class HomeScreen extends ConsumerWidget {
               note: action.note,
               onTap: () => _open(context, action.route),
             ),
+          if (scores != null) ...[
+            const SizedBox(height: HiredSpace.lg),
+            ReadinessBreakdownCard(parts: parts, labels: _labels, onOpen: (k) => _open(context, _actions[k]!.route)),
+          ],
         ],
       ),
     );

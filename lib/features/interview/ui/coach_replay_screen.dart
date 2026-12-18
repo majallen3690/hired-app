@@ -133,7 +133,7 @@ class _State extends ConsumerState<CoachReplayScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, HiredSpace.screen, 0),
         child: Row(children: [
-          IconButton(icon: Icon(Icons.arrow_back_rounded, color: c.text2), onPressed: () => context.pop()),
+          IconButton(icon: Icon(Icons.arrow_back_rounded, color: c.text2), tooltip: 'Back', onPressed: () => context.pop()),
           Text('Coach Replay', style: HiredText.h2.copyWith(color: c.text)),
           const SizedBox(width: HiredSpace.md),
           Expanded(
@@ -177,6 +177,7 @@ class _State extends ConsumerState<CoachReplayScreen> {
               IconButton(
                 iconSize: 28,
                 icon: Icon(Icons.replay_10_rounded, color: c.text2),
+                tooltip: 'Back 10 seconds',
                 onPressed: () => _seekMs(_player.position.inMilliseconds - 10000),
               ),
               StreamBuilder<PlayerState>(
@@ -187,6 +188,7 @@ class _State extends ConsumerState<CoachReplayScreen> {
                   return IconButton.filled(
                     iconSize: 34,
                     style: IconButton.styleFrom(backgroundColor: c.ember, foregroundColor: c.onEmber),
+                    tooltip: playing && !done ? 'Pause' : 'Play',
                     icon: Icon(playing && !done ? Icons.pause_rounded : Icons.play_arrow_rounded),
                     onPressed: () {
                       if (done) _player.seek(Duration.zero);
@@ -198,6 +200,7 @@ class _State extends ConsumerState<CoachReplayScreen> {
               IconButton(
                 iconSize: 28,
                 icon: Icon(Icons.forward_10_rounded, color: c.text2),
+                tooltip: 'Forward 10 seconds',
                 onPressed: () => _seekMs(_player.position.inMilliseconds + 10000),
               ),
             ]),

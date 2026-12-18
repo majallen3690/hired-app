@@ -378,6 +378,7 @@ class _State extends ConsumerState<InterviewLiveScreen> {
       filled: true,
       fillColor: c.glassBottom,
       suffixIcon: IconButton(
+        tooltip: 'Send answer',
         icon: Icon(Icons.send_rounded, color: c.ember),
         onPressed: () {
           ctl.sendText(_typed.text);
