@@ -111,8 +111,20 @@ next (for example, a fixed criteria list like the resume requirements).
 ### `gemini-3.8-flash`
 
 The main model was switched to `gemini-3.8-flash` the same day: `gemini-3.5-flash` no longer appears on Google's model
-list, and 3.8 is stable and free on Spark. Its first live calls all failed with 503 "Deadline expired", so its variance
-is not measured yet. In the app those errors fall back to `flash-lite` and the result is labelled.
+list, and 3.8 is stable and free on Spark. Its first live calls on 2026-12-18 all failed with 503 "Deadline expired"
+(a passing outage). On 2026-12-19 it answered:
+
+| Check | Scores |
+|---|---|
+| Resume match | 58, 58, 57 (same 8 of 16 skills matched every run) |
+| Interview | 73, 66 (third run stopped by the quota) |
+| Intro | not reached |
+
+Resume matching is much steadier on 3.8 than on 3.5 (1 point against 8). The interview still moves by several points
+on fresh calls; in the app a repeat look is answered from the stored answer, so the user sees one number.
+`gemini-3.8-flash` has its own free limit of 20 requests a day per project (the error names it), the same as 3.5.
+Note: in the probe, interview and intro calls may still fall back to `flash-lite`; a run that falls back should be
+discarded.
 
 ## The free quota
 
