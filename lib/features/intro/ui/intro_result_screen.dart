@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../../core/widgets/score_widgets.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/controls.dart';
@@ -115,6 +116,7 @@ class _State extends ConsumerState<IntroResultScreen> {
           ],
           const SizedBox(height: HiredSpace.lg),
           Center(child: Text(e.headline, textAlign: TextAlign.center, style: HiredText.h2.copyWith(color: c.text))),
+          if (e.scoredBy != null) BackupAiNote(e.scoredBy!),
           if (r.mode == IntroMode.typed) ...[
             const SizedBox(height: HiredSpace.sm),
             Center(

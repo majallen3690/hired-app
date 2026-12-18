@@ -13,8 +13,9 @@ class PresenceAi {
 
   /// Reads one photo for the occasion. It is told to rate only what a person can change in a minute, and never a
   /// person's face or body. Lighting is measured on the phone, so the model is not asked to score it.
-  Future<PresenceEvaluation> evaluate(Uint8List jpeg, Occasion occasion) {
-    return generateStructured<PresenceEvaluation>(
+  Future<PresenceEvaluation> evaluate(Uint8List jpeg, Occasion occasion) async {
+    var used = AiConfig.textModel;
+    final result = await generateStructured<PresenceEvaluation>(
       model: AiConfig.textModel,
       system: 'You review a photo a student took to check how they present for this occasion: ${occasion.title}. '
           'Rate ONLY things they can change in a minute: attire (is the clothing neat and suitable for the occasion), '
@@ -49,6 +50,8 @@ class PresenceAi {
         return e;
       },
       temperature: 0,
+      onModel: (m) => used = m,
     );
+    return result.withScoredBy(backupModel(used));
   }
 }

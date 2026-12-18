@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/score_widgets.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/controls.dart';
@@ -115,6 +116,7 @@ class _State extends ConsumerState<InterviewReportScreen> {
           ],
           const SizedBox(height: HiredSpace.lg),
           Center(child: Text(eval!.headline, textAlign: TextAlign.center, style: HiredText.h2.copyWith(color: c.text))),
+          if (eval.scoredBy != null) BackupAiNote(eval.scoredBy!),
         ] else ...[
           Glass(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

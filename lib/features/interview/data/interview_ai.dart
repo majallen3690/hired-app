@@ -118,6 +118,7 @@ class InterviewAi {
     required List<TranscriptTurn> turns,
   }) async {
     final candidateText = turns.where((t) => t.speaker == Speaker.candidate).map((t) => t.text).join('\n');
+    var used = AiConfig.textModel;
     final result = await generateStructured<InterviewEvaluation>(
       model: AiConfig.textModel,
       system: 'You evaluate a mock campus-placement interview. Read the transcript and the candidate\'s resume. '
@@ -158,8 +159,9 @@ class InterviewAi {
         return e;
       },
       temperature: 0,
+      onModel: (m) => used = m,
     );
-    return result.withVerifiedEvidence(candidateText);
+    return result.withVerifiedEvidence(candidateText).withScoredBy(backupModel(used));
   }
 
   /// Standard-mode fallback: the questions up front, grounded in the resume.

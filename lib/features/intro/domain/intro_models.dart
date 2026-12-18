@@ -36,6 +36,7 @@ class IntroEvaluation {
     required this.good,
     required this.fix,
     required this.stronger,
+    this.scoredBy,
   });
 
   final String headline;
@@ -50,6 +51,23 @@ class IntroEvaluation {
 
   /// A tighter rewrite using only facts the speaker gave, with [placeholders] where a detail is unknown.
   final String stronger;
+
+  /// The model that scored this when it was not the usual one (the usual one was busy or out of quota), else null.
+  final String? scoredBy;
+
+  IntroEvaluation withScoredBy(String? model) => IntroEvaluation(
+        headline: headline,
+        clarity: clarity,
+        structure: structure,
+        confidence: confidence,
+        who: who,
+        what: what,
+        why: why,
+        good: good,
+        fix: fix,
+        stronger: stronger,
+        scoredBy: model,
+      );
 
   PartCheck part(IntroPart p) => switch (p) {
         IntroPart.who => who,
@@ -87,6 +105,7 @@ class IntroEvaluation {
       good: good,
       fix: fix,
       stronger: stronger,
+      scoredBy: scoredBy,
     );
   }
 
@@ -101,6 +120,7 @@ class IntroEvaluation {
         'good': good,
         'fix': fix,
         'stronger': stronger,
+        if (scoredBy != null) 'scoredBy': scoredBy,
       };
 
   factory IntroEvaluation.fromJson(Map<String, dynamic> j) => IntroEvaluation(
@@ -114,6 +134,7 @@ class IntroEvaluation {
         good: j['good'] as String,
         fix: j['fix'] as String,
         stronger: j['stronger'] as String,
+        scoredBy: j['scoredBy'] as String?,
       );
 }
 

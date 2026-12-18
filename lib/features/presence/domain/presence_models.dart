@@ -204,6 +204,7 @@ class PresenceEvaluation {
     required this.background,
     required this.expression,
     required this.fixes,
+    this.scoredBy,
   });
 
   /// Null when the photo does not show clothes (a tight face crop), so attire is left out rather than invented.
@@ -213,12 +214,25 @@ class PresenceEvaluation {
   final Rated expression;
   final List<Fix> fixes;
 
+  /// The model that scored this when it was not the usual one (the usual one was busy or out of quota), else null.
+  final String? scoredBy;
+
+  PresenceEvaluation withScoredBy(String? model) => PresenceEvaluation(
+        attire: attire,
+        grooming: grooming,
+        background: background,
+        expression: expression,
+        fixes: fixes,
+        scoredBy: model,
+      );
+
   Map<String, dynamic> toJson() => {
         'attire': attire?.toJson(),
         'grooming': grooming.toJson(),
         'background': background.toJson(),
         'expression': expression.toJson(),
         'fixes': [for (final f in fixes) f.toJson()],
+        if (scoredBy != null) 'scoredBy': scoredBy,
       };
 
   factory PresenceEvaluation.fromJson(Map<String, dynamic> j) => PresenceEvaluation(
@@ -227,5 +241,6 @@ class PresenceEvaluation {
         background: Rated.fromJson(j['background'] as Map<String, dynamic>),
         expression: Rated.fromJson(j['expression'] as Map<String, dynamic>),
         fixes: [for (final f in (j['fixes'] as List? ?? const [])) Fix.fromJson(f as Map<String, dynamic>)],
+        scoredBy: j['scoredBy'] as String?,
       );
 }

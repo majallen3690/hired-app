@@ -83,11 +83,17 @@ class QuestionEval {
 
 /// The model supplies per-answer ratings and quotes. Every number shown is computed here from them.
 class InterviewEvaluation {
-  const InterviewEvaluation({required this.headline, required this.questions, required this.topFixes});
+  const InterviewEvaluation({required this.headline, required this.questions, required this.topFixes, this.scoredBy});
 
   final String headline;
   final List<QuestionEval> questions;
   final List<String> topFixes;
+
+  /// The model that scored this when it was not the usual one (the usual one was busy or out of quota), else null.
+  final String? scoredBy;
+
+  InterviewEvaluation withScoredBy(String? model) =>
+      InterviewEvaluation(headline: headline, questions: questions, topFixes: topFixes, scoredBy: model);
 
   /// 0 to 100: mean of all answers' four ratings, scaled from 1..5.
   int get interviewScore {
@@ -105,6 +111,7 @@ class InterviewEvaluation {
     return InterviewEvaluation(
       headline: headline,
       topFixes: topFixes,
+      scoredBy: scoredBy,
       questions: [
         for (final q in questions)
           QuestionEval(
@@ -129,12 +136,14 @@ class InterviewEvaluation {
         'headline': headline,
         'questions': [for (final q in questions) q.toJson()],
         'topFixes': topFixes,
+        if (scoredBy != null) 'scoredBy': scoredBy,
       };
 
   factory InterviewEvaluation.fromJson(Map<String, dynamic> j) => InterviewEvaluation(
         headline: j['headline'] as String,
         questions: [for (final q in j['questions'] as List) QuestionEval.fromJson(q as Map<String, dynamic>)],
         topFixes: [for (final f in j['topFixes'] as List) f as String],
+        scoredBy: j['scoredBy'] as String?,
       );
 }
 

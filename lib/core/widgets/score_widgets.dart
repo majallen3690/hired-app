@@ -107,3 +107,23 @@ class NextActionCard extends StatelessWidget {
     );
   }
 }
+
+/// Says a score came from the backup model, so a student does not compare it blindly with one from the usual model.
+class BackupAiNote extends StatelessWidget {
+  const BackupAiNote(this.model, {super.key});
+
+  final String model;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: HiredSpace.sm),
+      child: Text(
+        'Scored by the backup AI ($model): the usual one was busy or out of today\'s free quota. '
+        'Backup scores can differ by several points, so compare like with like.',
+        textAlign: TextAlign.center,
+        style: HiredText.small.copyWith(color: context.hc.text3),
+      ),
+    );
+  }
+}

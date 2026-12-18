@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/score_widgets.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/controls.dart';
@@ -172,6 +173,7 @@ class _State extends ConsumerState<PresenceResultScreen> {
               ),
               const SizedBox(height: HiredSpace.md),
               _hero(c, r, result),
+              if (r.evaluation?.scoredBy case final m?) BackupAiNote(m),
               if (result != null) ...[
                 const SizedBox(height: HiredSpace.lg),
                 _breakdown(c, result),

@@ -47,6 +47,7 @@ class IntroAi {
     final digest = resume == null ? '' : resumeDigest(resume);
     // Anything in these may be repeated in the stronger version; any other number is invented.
     final knownFacts = '$transcript\n$digest\n$target';
+    var used = AiConfig.textModel;
     final result = await generateStructured<IntroEvaluation>(
       model: AiConfig.textModel,
       system: 'You coach a final-year Indian engineering student on their 60-second self-introduction for campus '
@@ -86,7 +87,8 @@ class IntroAi {
         return e;
       },
       temperature: 0,
+      onModel: (m) => used = m,
     );
-    return result.withVerifiedEvidence(transcript);
+    return result.withVerifiedEvidence(transcript).withScoredBy(backupModel(used));
   }
 }
