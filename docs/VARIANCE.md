@@ -95,7 +95,24 @@ skills on the strongest resume. Two causes:
    lists had no required items. The matcher now ignores the marker (tested).
 
 After both fixes the list was 15 short skills (13 required) and the demo scored 39, 48, 65 with 4, 5 and 8 matched.
-The `flash` variance run for the new pipeline was not done: the day's quota ran low during these fixes.
+### `flash` run of the new pipeline (2026-12-18, 6 runs each, temperature 0)
+
+| Check | Scores | Spread |
+|---|---|---|
+| Resume match (v2 vs Razorpay JD) | 54, 54, 61, 54, 59, 53 | 8 points |
+| Interview (demo session 2) | 74, 74, 75, 68, 73, 71 | 7 points |
+| Intro (speaking content) | 40, 47, 47, 53, 53, 40 | 13 points |
+
+Resume match: the requirement list was identical every run (12 items, 9 required) and the rubric never moved (67).
+All of the spread came from two borderline skills, Git and Object-oriented design, being counted as matched in some
+runs and not others. Interview stayed within 7 points. Intro content is the least stable check and the place to tighten
+next (for example, a fixed criteria list like the resume requirements).
+
+### `gemini-3.8-flash`
+
+The main model was switched to `gemini-3.8-flash` the same day: `gemini-3.5-flash` no longer appears on Google's model
+list, and 3.8 is stable and free on Spark. Its first live calls all failed with 503 "Deadline expired", so its variance
+is not measured yet. In the app those errors fall back to `flash-lite` and the result is labelled.
 
 ## The free quota
 
