@@ -125,7 +125,12 @@ class InterviewAi {
           'Include only main questions the candidate actually answered; fold follow-ups into their question. '
           'For each: rate structure (is it a clear story, ideally STAR), relevance, depth and clarity from 1 to 5, '
           'each with an evidence quote copied VERBATIM from the candidate\'s answer (null if there is nothing to quote). '
-          'Mark which STAR parts the answer covered. "good" is one thing they did well; "fix" is the single most '
+          'Use these anchors and pick the LOWER level when between two. relevance: 1 does not answer the question, '
+          '2 touches it, 3 answers it generally, 4 answers it with an example, 5 answers it with an example tied to '
+          'the role. depth: 1 no detail, 2 names a tool or task only, 3 explains what they did, 4 explains how and '
+          'why, 5 explains how, why and a trade-off or number. clarity: 1 hard to follow, 2 followable but rambling, '
+          '3 clear with filler, 4 clear and concise, 5 clear, concise and well paced. '
+          'Mark which STAR parts the answer covered: each is true only if the answer states it in words. "good" is one thing they did well; "fix" is the single most '
           'valuable change; "modelAnswer" is a 2 to 3 sentence outline using ONLY facts on their resume, with '
           '[placeholders] where a number or detail is unknown. Never invent achievements. Be honest, not harsh. '
           'headline is at most 8 words. topFixes is exactly 3 concrete, specific actions, most important first.',
@@ -161,7 +166,7 @@ class InterviewAi {
       temperature: 0,
       onModel: (m) => used = m,
     );
-    return result.withVerifiedEvidence(candidateText).withScoredBy(backupModel(used));
+    return result.withStarStructure().withVerifiedEvidence(candidateText).withScoredBy(backupModel(used));
   }
 
   /// Standard-mode fallback: the questions up front, grounded in the resume.

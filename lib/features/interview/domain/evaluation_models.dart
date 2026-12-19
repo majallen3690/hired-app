@@ -102,6 +102,34 @@ class InterviewEvaluation {
     return (mean * 20).round();
   }
 
+  /// Structure is counted, not judged: 1 plus one point per STAR part the answer covered. The model's own 1 to 5
+  /// structure number moved between runs on the same answer; four yes/no checks do not.
+  InterviewEvaluation withStarStructure() => InterviewEvaluation(
+        headline: headline,
+        topFixes: topFixes,
+        scoredBy: scoredBy,
+        questions: [
+          for (final q in questions)
+            QuestionEval(
+              question: q.question,
+              structure: Dimension(
+                score: 1 + [q.situation, q.task, q.action, q.result].where((b) => b).length,
+                evidence: q.structure.evidence,
+              ),
+              relevance: q.relevance,
+              depth: q.depth,
+              clarity: q.clarity,
+              situation: q.situation,
+              task: q.task,
+              action: q.action,
+              result: q.result,
+              good: q.good,
+              fix: q.fix,
+              modelAnswer: q.modelAnswer,
+            ),
+        ],
+      );
+
   /// A rating whose quote is not really in the candidate's words is capped at 3 and loses the quote,
   /// so no score rests on something the candidate never said.
   InterviewEvaluation withVerifiedEvidence(String candidateText) {
